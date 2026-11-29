@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-0lsJvr4BHf6He5J1pVklB6BGIUMzF40a5iHkhAIqbaU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zDShhZZ1aTK4mJW/ofua5v8muQvX/g+p/qmcv95X0us='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -511,7 +511,7 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
     <div class="home-grid">
       <div class="panel"><div class="hp-h"><h2>新着キャラ</h2><button class="ghost" type="button" id="home-new-go">一覧で見る</button></div><ul class="hl" id="home-new"></ul></div>
       <div class="panel"><div class="hp-h"><h2>出撃セット</h2><button class="ghost" type="button" id="home-sets-go">編成を開く</button></div><ul class="hl" id="home-sets"></ul></div>
-      <div class="panel span2"><div class="hp-h"><h2>未所持の期間限定（コラボを除く・新しい順）</h2><button class="ghost" type="button" id="home-lim-go">一覧で見る</button></div><ul class="hl cols" id="home-lim"></ul></div>
+      <div class="panel span2"><div class="hp-h"><h2>未所持の限定キャラ（期間限定・有償限定、コラボを除く・新しい順）</h2><button class="ghost" type="button" id="home-lim-go">一覧で見る</button></div><ul class="hl cols" id="home-lim"></ul></div>
     </div>
   </section>
   <section id="view-list" hidden>
@@ -585,13 +585,13 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
       <div class="panel">
         <h2>年度別<small>実装数と所持状況</small></h2>
         <div class="scroll"><table class="mini" id="t-year"></table></div>
-        <div class="legend"><span><i style="background:var(--accent)"></i>所持</span><span><i style="background:var(--danger)"></i>未所持・期間限定</span><span><i style="background:var(--g-D)"></i>未所持・再入手可能</span></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>所持</span><span><i style="background:var(--danger)"></i>未所持・限定（期間・有償）</span><span><i style="background:var(--g-D)"></i>未所持・再入手可能</span></div>
       </div>
       <div class="panel">
-        <h2>期間限定<small>実装年度別</small></h2>
+        <h2>限定キャラ<small>期間限定・有償限定 実装年度別</small></h2>
         <div class="scroll"><table class="mini" id="t-lim"></table></div>
         <div class="legend"><span><i style="background:var(--accent)"></i>所持</span><span><i style="background:var(--danger)"></i>未所持</span></div>
-        <p class="note">年度を押すと、その年の期間限定キャラを一覧で表示します。</p>
+        <p class="note">年度を押すと、その年の期間限定・有償限定キャラを一覧で表示します。</p>
       </div>
       <div class="panel">
         <h2>未所持キャラ<small>入手先別</small></h2>
@@ -773,7 +773,10 @@ const ATTRS = ["斬","打","突","魔","夢"];
 const NATS_BASE = ["WR","LW","BV","BH","BO","LR","ZA","Ex","SG"];
 const RARS = ["★6","☆6","★5","☆5","★4","★3","★2"];
 const RAR_KEY = {"★6":6,"☆6":6.5,"★5":5,"☆5":5.5,"★4":4,"★3":3,"★2":2};
-const SRCS_BASE = ["ガチャ","イベント","期間限定","虹メダル","★4以下","その他"];
+const SRCS_BASE = ["ガチャ","イベント","期間限定","有償限定","虹メダル","★4以下","その他"];
+const LIM_SRCS = ["期間限定","有償限定"];
+const isLim = c => LIM_SRCS.includes(c.src);
+const LIM_ALL = "@lim";
 const LIKES_BASE = ["本","ぬいぐるみ","ケーキ","宝石"];
 const STATS = [["hp","HP"],["at","攻撃力"],["df","防御力"],["mv","移動力"],["tot","総合力"]];
 const GRADES = [[0.9,"S"],[0.8,"A"],[0.7,"B"],[0.6,"C"],[0.5,"D"],[0.4,"E"],[0.2,"F"],[0,"G"]];
@@ -1188,6 +1191,7 @@ function buildFilters(){
   const years = [...new Set(chars.map(c=>c.y).filter(Boolean))].sort((a,b)=>b-a);
   fillSelect($("f-year"), years, F.year);
   fillSelect($("f-src"), uniq(SRCS_BASE,"src"), F.src);
+  $("f-src").insertAdjacentHTML("beforeend", `<option value="${LIM_ALL}"${F.src === LIM_ALL ? " selected" : ""}>期間限定＋有償限定</option>`);
   fillSelect($("f-like"), uniq(LIKES_BASE,"like"), F.like);
 }
 function matches(c){
@@ -1198,7 +1202,7 @@ function matches(c){
   if (F.tp.size && !F.tp.has(c.tp)) return false;
   if (F.qa){ const t = knText(c); if (!knWords(F.qa).every(w => t.includes(w))) return false; }
   if (F.year && String(c.y) !== F.year) return false;
-  if (F.src && c.src !== F.src) return false;
+  if (F.src === LIM_ALL ? !isLim(c) : (F.src && c.src !== F.src)) return false;
   if (F.like && c.like !== F.like) return false;
   if (F.own && (c.own ? "1":"0") !== F.own) return false;
   if (F.made && (c.made ? "1":"0") !== F.made) return false;
@@ -1258,7 +1262,7 @@ function render(){
   }
   $("cardlist").hidden = true; $("cardlist").innerHTML = "";
   $("tbody").innerHTML = shown.map(c => {
-    const lim = c.src === "期間限定";
+    const lim = isLim(c);
     return `<tr data-n="${esc(c.n)}" class="${c.own?"":"missing"}${SEL.has(c.n)?" sel":""}">
       <td class="no r">${esc(c.n)}</td>
       <td><span class="attr ${esc(c.a)}">${esc(c.a)}</span></td>
@@ -1285,7 +1289,7 @@ function cardHTML(c){
   return `<li data-n="${esc(c.n)}" class="${SEL.has(c.n)?"sel":""}">${iconHTML(c)}
     <div class="cl-name"><span class="no">${esc(c.n)}</span>${esc(c.nm)}</div>
     <button class="own ${c.own?"on":"off"}" data-act="own" aria-label="所持を切り替え">${c.own?"所持":"未所持"}</button>
-    <div class="cl-meta"><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span>${c.tp?`<span>${esc(c.tp)}</span>`:""}<span>${esc(c.y||"")}</span>${c.src?`<span class="tag${c.src==="期間限定"?" lim":""}">${esc(c.src)}</span>`:""}${c.made?`<span class="tag">作成済み</span>`:""}${c.nw?`<span class="tag new">NEW</span>`:""}${cbTag(c)}${growTags(c)}</div>
+    <div class="cl-meta"><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span>${c.tp?`<span>${esc(c.tp)}</span>`:""}<span>${esc(c.y||"")}</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${c.made?`<span class="tag">作成済み</span>`:""}${c.nw?`<span class="tag new">NEW</span>`:""}${cbTag(c)}${growTags(c)}</div>
     <div class="cl-stats">${stat("hp","HP")}${stat("at","攻撃")}${stat("df","防御")}${stat("mv","移動")}${stat("tot","総合")}</div></li>`;
 }
 function cbTag(c){ return c.cb === "キャラ" ? `<span class="tag cb" title="他の作品から来たコラボキャラ">コラボ</span>` : c.cb === "衣装" ? `<span class="tag cb" title="花騎士がコラボ作品の衣装を着たもの">コラボ衣装</span>` : ""; }
@@ -1352,17 +1356,18 @@ applyTheme();
 function renderHome(){
   const total = chars.length, own = chars.filter(c => c.own).length;
   const rate = total ? Math.round(own / total * 1000) / 10 : 0;
-  const lim = chars.filter(c => c.src === "期間限定"), limMiss = lim.filter(c => !c.own), limMissNC = limMiss.filter(c => !c.cb);
+  const lim = chars.filter(isLim), limMiss = lim.filter(c => !c.own), limMissNC = limMiss.filter(c => !c.cb);
+  const limMissP = limMiss.filter(c => c.src === "有償限定").length;
   const memOwn = MEM.filter(m => U.mown?.[m.id]).length;
   const nw = chars.filter(c => c.nw);
   $("home-kpi").innerHTML =
     `<div class="panel"><small>所持率</small><b class="num">${rate}<span>%</span></b><div class="sub">${own} / ${total} 体</div><div class="bar"><i style="width:${rate}%"></i></div></div>`
     + `<div class="panel"><small>新着キャラ</small><b class="num">${nw.length}<span> 体</span></b><div class="sub">${nw.length ? esc(nw.slice(0, 2).map(c => c.nm).join("、")) + (nw.length > 2 ? " ほか" : "") : "データ更新で増えると表示します"}</div></div>`
-    + `<div class="panel"><small>未所持の期間限定</small><b class="num">${limMiss.length}<span> / ${lim.length}</span></b><div class="sub">コラボを除くと ${limMissNC.length} 体</div></div>`
+    + `<div class="panel"><small>未所持の限定キャラ</small><b class="num">${limMiss.length}<span> / ${lim.length}</span></b><div class="sub">期間限定 ${limMiss.length - limMissP}・有償限定 ${limMissP}（コラボを除くと ${limMissNC.length}）</div></div>`
     + `<div class="panel"><small>フラワーメモリー</small><b class="num">${memOwn}<span> / ${MEM.length}</span></b><div class="sub">所持している枚数</div></div>`;
   const row = c => `<li data-n="${esc(c.n)}">${iconHTML(c)}<span class="t"><b>${esc(c.nm)}</b><small><span class="attr ${esc(c.a)}">${esc(c.a)}</span> ${esc(c.r)} ${esc(c.tp || "")}${c.own ? "・所持" : ""}</small></span></li>`;
   $("home-new").innerHTML = nw.slice(0, 6).map(row).join("") || `<li class="muted">新着はありません。データが更新されると、ここに出ます。</li>`;
-  $("home-lim").innerHTML = limMissNC.slice().sort((a, b) => b.n - a.n).slice(0, 12).map(row).join("") || `<li class="muted">未所持の期間限定キャラはいません。</li>`;
+  $("home-lim").innerHTML = limMissNC.slice().sort((a, b) => b.n - a.n).slice(0, 12).map(row).join("") || `<li class="muted">未所持の限定キャラはいません。</li>`;
   const S = sets(), T = teams(), byId = new Map(T.filter(t => isNo(t.id)).map(t => [t.id, t]));
   $("home-sets").innerHTML = S.map((z, i) => ({z, i})).slice(-4).reverse().map(({z, i}) => {
     const n = z.parts.filter(id => id != null && byId.has(id)).length;
@@ -1376,10 +1381,10 @@ $("home-sets-go").onclick = () => setView("team");
 $("t-lim").onclick = e => {
   const tr = e.target.closest("tr[data-y]"); if (!tr) return;
   $("reset").click();
-  F.year = tr.dataset.y; F.src = "期間限定"; buildFilters(); setView("list");
+  F.year = tr.dataset.y; F.src = LIM_ALL; buildFilters(); setView("list");
 };
 $("home-new-go").onclick = () => { F.nw = "1"; $("f-nw").value = "1"; setView("list"); };
-$("home-lim-go").onclick = () => { F.src = "期間限定"; F.own = "0"; F.cb = "no"; $("f-own").value = "0"; $("f-cb").value = "no"; buildFilters(); setView("list"); };
+$("home-lim-go").onclick = () => { F.src = LIM_ALL; F.own = "0"; F.cb = "no"; $("f-own").value = "0"; $("f-cb").value = "no"; buildFilters(); setView("list"); };
 $("cardlist").addEventListener("click", async e => {
   if (e.target.id === "cl-more"){ limit += 600; render(); return; }
   const li = e.target.closest("li[data-n]"); if (!li) return;
@@ -2190,29 +2195,29 @@ function renderStats(){
   let rows = "", T={n:0,o:0,l:0,rp:0};
   for (const y of years){
     const list = chars.filter(c=>c.y===y), o = list.filter(c=>c.own).length;
-    const miss = list.filter(c=>!c.own), l = miss.filter(c=>c.src==="期間限定").length, rp = miss.length - l;
+    const miss = list.filter(c=>!c.own), l = miss.filter(isLim).length, rp = miss.length - l;
     T.n+=list.length; T.o+=o; T.l+=l; T.rp+=rp;
     const w = v => (v/maxN*100).toFixed(2)+"%";
     rows += `<tr><td>${esc(y)}</td><td>${list.length}</td><td>${o}</td><td class="${miss.length?"":"zero"}">${miss.length}</td><td class="${l?"":"zero"}">${l}</td><td class="${rp?"":"zero"}">${rp}</td>
       <td class="barcell"><div class="bar"><i class="o" style="width:${w(o)}"></i><i class="l" style="width:${w(l)}"></i><i class="rp" style="width:${w(rp)}"></i></div></td></tr>`;
   }
-  $("t-year").innerHTML = `<thead><tr><th>年度</th><th>実装</th><th>所持</th><th>未所持</th><th>うち期間限定</th><th>再入手可能</th><th></th></tr></thead><tbody>${rows}
+  $("t-year").innerHTML = `<thead><tr><th>年度</th><th>実装</th><th>所持</th><th>未所持</th><th>うち限定</th><th>再入手可能</th><th></th></tr></thead><tbody>${rows}
     <tr class="total"><td>合計</td><td>${T.n}</td><td>${T.o}</td><td>${T.l+T.rp}</td><td>${T.l}</td><td>${T.rp}</td><td></td></tr></tbody>`;
 
   {
-    const lim = chars.filter(c => c.src === "期間限定" && c.y), ly = [...new Set(lim.map(c => c.y))].sort((a, b) => a - b);
+    const lim = chars.filter(c => isLim(c) && c.y), ly = [...new Set(lim.map(c => c.y))].sort((a, b) => a - b);
     const mx = Math.max(1, ...ly.map(y => lim.filter(c => c.y === y).length));
-    const L = {n: 0, cb: 0, o: 0};
+    const L = {n: 0, cb: 0, o: 0, p: 0};
     let r = "";
     for (const y of ly){
-      const li = lim.filter(c => c.y === y), cb = li.filter(c => c.cb).length, o = li.filter(c => c.own).length, m = li.length - o;
-      L.n += li.length; L.cb += cb; L.o += o;
+      const li = lim.filter(c => c.y === y), cb = li.filter(c => c.cb).length, py = li.filter(c => c.src === "有償限定").length, o = li.filter(c => c.own).length, m = li.length - o;
+      L.n += li.length; L.cb += cb; L.p += py; L.o += o;
       const w = v => (v / mx * 100).toFixed(2) + "%";
-      r += `<tr data-y="${esc(y)}" style="cursor:pointer"><td><button class="linkbtn" type="button">${esc(y)}</button></td><td>${li.length}</td><td class="${cb ? "" : "zero"}">${cb}</td><td>${o}</td><td class="${m ? "" : "zero"}">${m}</td><td>${(o / li.length * 100).toFixed(1)}%</td>
+      r += `<tr data-y="${esc(y)}" style="cursor:pointer"><td><button class="linkbtn" type="button">${esc(y)}</button></td><td>${li.length}</td><td class="${py ? "" : "zero"}">${py}</td><td class="${cb ? "" : "zero"}">${cb}</td><td>${o}</td><td class="${m ? "" : "zero"}">${m}</td><td>${(o / li.length * 100).toFixed(1)}%</td>
         <td class="barcell"><div class="bar"><i class="o" style="width:${w(o)}"></i><i class="l" style="width:${w(m)}"></i></div></td></tr>`;
     }
-    $("t-lim").innerHTML = `<thead><tr><th>年度</th><th>実装</th><th>うちコラボ</th><th>所持</th><th>未所持</th><th>所持率</th><th></th></tr></thead><tbody>${r}
-      <tr class="total"><td>合計</td><td>${L.n}</td><td>${L.cb}</td><td>${L.o}</td><td>${L.n - L.o}</td><td>${L.n ? (L.o / L.n * 100).toFixed(1) : "—"}%</td><td></td></tr></tbody>`;
+    $("t-lim").innerHTML = `<thead><tr><th>年度</th><th>実装</th><th>うち有償</th><th>うちコラボ</th><th>所持</th><th>未所持</th><th>所持率</th><th></th></tr></thead><tbody>${r}
+      <tr class="total"><td>合計</td><td>${L.n}</td><td>${L.p}</td><td>${L.cb}</td><td>${L.o}</td><td>${L.n - L.o}</td><td>${L.n ? (L.o / L.n * 100).toFixed(1) : "—"}%</td><td></td></tr></tbody>`;
   }
   const miss = chars.filter(c=>!c.own), srcs = uniq(SRCS_BASE,"src");
   $("t-miss").innerHTML = `<thead><tr><th>入手先</th><th>未所持</th><th>実装数</th><th>所持率</th></tr></thead><tbody>` +
@@ -2344,7 +2349,7 @@ function openSheet(n){
     <div class="sheet-h"><div class="sh-top">
       <div class="icbtns">${iconHTML(c,"lg")}${assets && canWrite ? `<button class="linkbtn" id="ic-set" type="button">${c.ic?"変更":"アイコン設定"}</button>${c.ic?`<button class="linkbtn del" id="ic-del" type="button">削除</button>`:""}` : ""}</div>
       <div style="min-width:0"><h2 id="sh-name">${esc(c.nm)}</h2>
-      <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${c.src==="期間限定"?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
+      <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
       <div class="sh-nav"><button class="ghost" type="button" id="sh-prev" aria-label="前のキャラ" title="前のキャラ（←）">‹</button><button class="ghost" type="button" id="sh-next" aria-label="次のキャラ" title="次のキャラ（→）">›</button><button class="x" id="sh-close" aria-label="閉じる">×</button></div></div>
     <div class="sheet-b">
       <div class="statlist">${STATS.map(([k,l])=>{const m=mOf(c,k); return `<span class="k">${l}</span><span class="pbar"><i style="width:${(m.pct*100).toFixed(1)}%"></i></span><span class="v">${esc(c[k])}</span><span class="p">${m.rank}位・${(m.pct*100).toFixed(1)}%</span><span class="g ${m.grade}">${m.grade}</span>`;}).join("")}</div>
@@ -2751,7 +2756,7 @@ function detectGrid(img){
    期間限定キャラを飛ばすのは安く、それ以外を飛ばすのは高くつける（図鑑側にだけある枠も少しのコストで許す）。 */
 function alignCells(attrs, forceStart){
   const arr = chars.slice().sort((p,q)=>p.n-q.n), N = attrs.length, M = arr.length, INF = 1e9;
-  const skipChar = c => c.src === "期間限定" ? (c.own ? 1.5 : 1) : 8;
+  const skipChar = c => isLim(c) ? (c.own ? 1.5 : 1) : 8;
   const SKIP_CELL = 6;
   const startIdx = forceStart ? arr.findIndex(c=>c.n>=forceStart) : -1;
   // dp[i][j]: 先頭i枠を処理し、次に見るキャラがj番目
@@ -3172,7 +3177,7 @@ async function checkRemote(manual){
   }
 })();
 /* ---------- Android版：新しいバージョンのお知らせ（自動で入れ替えはしない） ---------- */
-const APP_VER = "1.16.0";
+const APP_VER = "1.17.0";
 function verCmp(a, b){ const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++){ if (x[i] !== y[i]) return x[i] - y[i]; } return 0; }
 async function checkAppUpdate(){
   try {
