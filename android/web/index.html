@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yFxCqLqtB2FynKNkmGP+4DmNnLUkj+0+zRUihxfogIw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6HfuKIkYgJAl13uOOM/v4/yta9hpnPzrd1X2Y1keEOU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -3283,7 +3283,7 @@ async function checkRemote(manual){
   }
 })();
 /* ---------- Android版：新しいバージョンのお知らせ（自動で入れ替えはしない） ---------- */
-const APP_VER = "1.17.0";
+const APP_VER = "1.18.0";
 function verCmp(a, b){ const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++){ if (x[i] !== y[i]) return x[i] - y[i]; } return 0; }
 async function checkAppUpdate(){
   try {
