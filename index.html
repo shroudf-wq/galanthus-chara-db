@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/aLQrw8AVVMJH9OKX7twbUodYRG/T82QUQmyk7E1Du0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Hj6fLXjQWjWv4L//WspJ4Di16kh32l805JpeJo1a2KY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -551,6 +551,8 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
 :root[data-nat="BV"]:not([data-theme="dark"]){--surface:#ffffff;--accent:#7d5a12;--accent-soft:#f3e8cf;--accent-fg:#fff;--deep:#3a3226;--deep-fg:#f5ecd8;--deep-sub:#d8c39a;--bg:#f7f5ef;--sunk:#ece7db;--line:#ddd4c2;--line-strong:#c8bba2}
 :root[data-nat="WR"]:not([data-theme="dark"]){--surface:#ffffff;--accent:#2b5f9e;--accent-soft:#e0ebf7;--accent-fg:#fff;--deep:#1d3354;--deep-fg:#fff;--deep-sub:#bcd2ec;--bg:#f5f8fc;--sunk:#e9eff6;--line:#d6e0ec;--line-strong:#b9c8db}
 :root[data-nat="LR"]:not([data-theme="dark"]){--surface:#ffffff;--accent:#7a4aa8;--accent-soft:#eee5f7;--accent-fg:#fff;--deep:#1d4c5e;--deep-fg:#fff;--deep-sub:#b4dbe6;--bg:#f8f6fb;--sunk:#efeaf5;--line:#e0d8ec;--line-strong:#c9bddc}
+:root[data-nat="ZA"]:not([data-theme="dark"]){--surface:#ffffff;--accent:#8f6508;--accent-soft:#f7ebc8;--accent-fg:#fff;--deep:#1f5a4a;--deep-fg:#fff8e6;--deep-sub:#e9cf86;--bg:#fdf9ee;--sunk:#f5eddb;--line:#eadfc4;--line-strong:#d9c69a}
+:root[data-theme="dark"][data-nat="ZA"]{--accent:#e9c25a;--accent-soft:#3a3016;--accent-fg:#1a1404}
 :root[data-theme="dark"][data-nat="BH"]{--accent:#f08cb3;--accent-soft:#3d1e2b;--accent-fg:#1d0a12}
 :root[data-theme="dark"][data-nat="LW"]{--accent:#7cc79a;--accent-soft:#213a2b;--accent-fg:#0d1a12}
 :root[data-theme="dark"][data-nat="BO"]{--accent:#f5a65b;--accent-soft:#3d2a17;--accent-fg:#1d1206}
@@ -590,7 +592,7 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
     <button role="tab" id="tab-add" aria-selected="false" data-view="add">登録・管理</button>
     <span class="spacer"></span>
         <label class="sel themesel">見た目 <select id="theme-sel" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
-        <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option></select></label>
+        <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
         <button class="ghost" id="btn-csv">CSVで書き出し</button>
   </nav>
 
@@ -810,7 +812,7 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
         <h2>見た目</h2>
         <p class="note">ホームは常に最初に表示します。画面の色と詰め具合を選べます（この端末に保存）。「端末に合わせる」は、端末がダークモードならダーク、それ以外は図鑑風になります。A は左にメニューを置いて表で探す形、C は藤色で図鑑を眺める形、D は若葉色のカードの形です。「国の色」を選ぶと、どの見た目にもその国のイメージの色が重なります（ダークでは強調色だけ変わります）。</p>
         <div class="trow"><label class="sel">見た目 <select id="theme-sel2" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
-        <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option></select></label></div>
+        <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label></div>
       </div>
       <div class="panel" id="backup">
         <h2>バックアップ</h2>
@@ -1434,7 +1436,7 @@ $("zgrid").addEventListener("click", e => {
 const DARKQ = matchMedia("(prefers-color-scheme: dark)");
 let THEME = "auto";
 try { const t = localStorage.getItem("galanthus-theme"); if (["auto","zukan","dark","a","c","d"].includes(t)) THEME = t; } catch(e){}
-const NATS_C = ["BH","BV","LW","BO","WR","LR"];
+const NATS_C = ["BH","BV","LW","BO","WR","LR","ZA"];
 let NAT = "";
 try { const t = localStorage.getItem("galanthus-nat"); if (NATS_C.includes(t)) NAT = t; } catch(e){}
 const FONT_URL = {c:"https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@700&family=BIZ+UDPGothic:wght@400;700&display=swap", d:"https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"};
