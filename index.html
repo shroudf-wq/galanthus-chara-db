@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Hj6fLXjQWjWv4L//WspJ4Di16kh32l805JpeJo1a2KY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LGCLFKdnm03fNkV7AIsQ4Y2ilsIBTDdgJnwC1/3VdfU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -358,6 +358,31 @@ table.db tbody tr:hover td, table.db tbody tr:hover td.name{background:var(--acc
 .set-box label.sel{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .set-box label.sel select{flex:1 1 auto;min-width:0;width:100%}
 .slot[draggable]{padding-right:24px}
+.tm-share{margin-top:10px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}
+.tm-share h3{margin:0;font-size:14px;grid-column:1/-1}
+.tm-share textarea,.tm-share input{width:100%;min-width:0;box-sizing:border-box;padding:5px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:inherit;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.tm-share textarea{height:66px;resize:vertical;word-break:break-all}
+.tm-share input{flex:1 1 200px;width:auto}
+.tm-share .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.tm-share .lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.tm-share canvas{width:176px;height:176px;image-rendering:pixelated;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.tm-share .imp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.tm-share .note{margin:6px 0 0}
+@media (max-width:560px){ .tm-share{grid-template-columns:1fr} .tm-share canvas{justify-self:center} }
+.tm-incoming{margin-top:10px}
+.tm-key{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tm-key span{display:inline-flex;flex-direction:column;gap:1px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:11.5px;color:var(--muted);min-width:86px}
+.tm-key span b{font-size:15px;color:var(--fg);font-variant-numeric:tabular-nums}
+.tm-key span.off{opacity:.55}
+.tm-key span.off b{color:var(--faint)}
+.tm-key small{font-size:10.5px;color:var(--muted)}
+.tm-cmp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 6px;font-size:12.5px}
+.tm-cmp select{max-width:220px;padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.tm-eff td.up{color:var(--accent);font-weight:700}
+.tm-eff td.down{color:var(--danger)}
+.tm-eff th.cmp,.tm-eff td.cmp{border-left:1px dashed var(--line-strong)}
+.st-cand-mode{margin:6px 0 2px}
+.st-fix{color:var(--accent);font-weight:700}
 .selbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);padding:8px 10px;margin:8px 0;font-size:13px}
 .selbar b{margin-right:4px}
 tr.sel td,.cards-list li.sel{background:var(--accent-soft)}
@@ -721,11 +746,14 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
           <button class="ghost" type="button" id="tm-new">新規</button>
           <button class="ghost" type="button" id="tm-dup">複製</button>
           <button class="ghost" type="button" id="tm-img">画像で保存</button>
+          <button class="ghost" type="button" id="tm-share-btn" aria-expanded="false" aria-controls="tm-share">共有・読み込み</button>
           <button class="ghost" type="button" id="tm-rename">名前</button>
           <button class="ghost" type="button" id="tm-clear">空にする</button>
           <button class="ghost" type="button" id="tm-del">削除</button>
         </div>
         <div class="tm-namebox" id="tm-namebox" hidden><input id="tm-name" maxlength="40" aria-label="編成の名前"><button class="primary" type="button" id="tm-nameok">保存</button><button class="ghost" type="button" id="tm-namecancel">やめる</button></div>
+        <div class="welcome tm-incoming" id="tm-incoming" hidden></div>
+        <div class="tm-share" id="tm-share" hidden></div>
         <div class="tm-slots" id="tm-slots"></div>
         <div class="tm-tgt" id="tm-tgt" hidden></div>
         <div class="tm-rs" id="tm-rs" hidden></div>
@@ -736,7 +764,9 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
         <div class="scroll"><table class="mini tm-sk"><thead><tr><th>キャラ・スキル</th><th>範囲</th><th class="r">倍率・発動率</th></tr></thead><tbody id="tm-skills"></tbody></table></div>
         <p class="note" style="margin:4px 0 0">スキルの説明文から読み取った目安です。発動率はLv5の値です。昇華済みに印を付けたキャラは昇華後のスキルで表示します。</p>
         <h3 class="tm-h">パーティ全体・敵への効果</h3>
-        <div class="scroll"><table class="mini tm-eff"><thead><tr><th>効果（押すと内訳）</th><th>常時</th><th>条件付き</th></tr></thead><tbody id="tm-effects"></tbody></table></div>
+        <div class="tm-key" id="tm-key"></div>
+        <div class="tm-cmp"><label class="sel">比べる編成 <select id="tm-cmp" aria-label="比べる編成"></select></label><span class="muted" id="tm-cmp-note"></span></div>
+        <div class="scroll"><table class="mini tm-eff"><thead id="tm-eff-h"><tr><th>効果（押すと内訳）</th><th>常時</th><th>条件付き</th></tr></thead><tbody id="tm-effects"></tbody></table></div>
         <h3 class="tm-h">自分だけにかかる効果</h3>
         <div id="tm-self" class="tm-self"></div>
         <p class="note">アビリティの文章を自動で読み取って合計した目安です。「〇倍」の効果は重ね方がゲームの仕様しだいなので、合計せずに最大値と件数を表示しています。効果の上限や重複のしかた、条件の達成はゲーム内の仕様によります。「条件付き」は、条件を満たしたときや状況で変わる効果です。</p>
@@ -1766,22 +1796,23 @@ function teamSummary(t){
   }
   const totalStat = members.reduce((s, c) => s + (c ? c.tot || 0 : 0), 0);
   const stage = t.st != null ? STAGES.find(x => x.id === t.st) || null : null;
-  const swarn = [];
+  const swarn = [], swTags = [];
+  const sw = (tag, msg) => { swarn.push(msg); swTags.push(tag); };
   if (stage && members.some(Boolean)){
     const any = k => has(k) || selfList.some(e => e.key === k);
     const tg = new Set(stage.tags);
     if (stage.wk.length){
       const n = members.filter(c => c && stage.wk.includes(c.a)).length;
-      if (tg.has("weak") && n < 3 && !any("attr")) swarn.push(`弱点以外の攻撃を減らす敵がいます。弱点属性（${stage.wk.join("・")}）のキャラが${n}人です。`);
+      if (tg.has("weak") && n < 3 && !any("attr")) sw("weak", `弱点以外の攻撃を減らす敵がいます。弱点属性（${stage.wk.join("・")}）のキャラが${n}人です。`);
     }
-    if (tg.has("crit") && !any("crit")) swarn.push("クリティカル以外の攻撃を減らす敵がいます。クリティカル率を上げる効果がありません。");
-    if (tg.has("nullhit") && !["multi","chase","react"].some(any)) swarn.push("ダメージ無効化や特殊回避を持つ敵がいます。連撃・追撃・再行動がありません。");
-    if ((tg.has("first") || tg.has("defdown")) && !["nullify","barrier","hpguard","guts"].some(has)) swarn.push(`${tg.has("first") ? "先制攻撃" : "花騎士の防御ダウン"}があります。ダメージ無効化・防壁・HP保護・ガッツのどれもありません。`);
-    if (tg.has("multi") && !["e_act","e_atk","nullify","barrier"].some(has)) swarn.push("何度も行動する敵がいます。行動回数減少・攻撃力低下・無効化・防壁のどれもありません。");
-    if (tg.has("hitup") && ["evade","spevade"].some(any) && !["nullify","barrier"].some(has)) swarn.push("敵が命中率を上げてきます。回避に頼った守りは崩れやすいです。");
-    if (tg.has("skdown") && !has("skrate")) swarn.push("スキル発動率を下げてくる敵がいます。スキル発動率アップがありません。");
+    if (tg.has("crit") && !any("crit")) sw("crit", "クリティカル以外の攻撃を減らす敵がいます。クリティカル率を上げる効果がありません。");
+    if (tg.has("nullhit") && !["multi","chase","react"].some(any)) sw("nullhit", "ダメージ無効化や特殊回避を持つ敵がいます。連撃・追撃・再行動がありません。");
+    if ((tg.has("first") || tg.has("defdown")) && !["nullify","barrier","hpguard","guts"].some(has)) sw(tg.has("first") ? "first" : "defdown", `${tg.has("first") ? "先制攻撃" : "花騎士の防御ダウン"}があります。ダメージ無効化・防壁・HP保護・ガッツのどれもありません。`);
+    if (tg.has("multi") && !["e_act","e_atk","nullify","barrier"].some(has)) sw("multi", "何度も行動する敵がいます。行動回数減少・攻撃力低下・無効化・防壁のどれもありません。");
+    if (tg.has("hitup") && ["evade","spevade"].some(any) && !["nullify","barrier"].some(has)) sw("hitup", "敵が命中率を上げてきます。回避に頼った守りは崩れやすいです。");
+    if (tg.has("skdown") && !has("skrate")) sw("skdown", "スキル発動率を下げてくる敵がいます。スキル発動率アップがありません。");
   }
-  return {members, mems, agg, selfList, attrs, types, warn, totalStat, stage, swarn};
+  return {members, mems, agg, selfList, attrs, types, warn, totalStat, stage, swarn, swTags};
 }
 /* --- たたき台の自動提案 --- */
 const PRESETS = {
@@ -1959,19 +1990,44 @@ function renderTeam(){
   $("tm-warn").hidden = !allWarn.length;
   $("tm-meta").innerHTML += s.stage ? `<span>ステージ：<b>${esc(s.stage.cat)}／${esc(s.stage.nm)}</b></span>` : "";
   renderStage();
-  const rows = Object.values(s.agg).sort((a, b) => CAT_ORDER.indexOf(EFFECTS[a.key][1]) - CAT_ORDER.indexOf(EFFECTS[b.key][1]) || norm(b) - norm(a));
+  // 要点：よく見る効果だけを先に並べる
+  const KEY_EFF = [["atk", "攻撃力"], ["dmg", "与ダメージ"], ["skdmg", "スキルダメージ"], ["skrate", "スキル発動率"], ["e_def", "敵の防御力低下"], ["e_dmg", "敵の被ダメージ上昇"], ["dmgcut", "被ダメージ低下"], ["nullify", "ダメージ無効化"], ["hpguard", "HP保護"], ["barrier", "防壁"], ["guts", "ガッツ"]];
+  $("tm-key").innerHTML = s.members.some(Boolean) ? KEY_EFF.map(([k, lb]) => {
+    const a = s.agg[k]; const v = a ? aggVals(a) : {alw: "", cnd: ""};
+    return `<span class="${v.alw || v.cnd ? "" : "off"}">${esc(lb)}<b>${esc(v.alw || (v.cnd ? "条件付き" : "—"))}</b>${v.cnd ? `<small>${v.alw ? "条件付き＋" : ""}${esc(v.cnd)}</small>` : ""}</span>`;
+  }).join("") : "";
+  // 別の編成と比べる
+  const others = teams().filter((x, i) => i !== teamIdx && isNo(x.id) && x.m.some(Boolean));
+  const ct = cmpId != null ? others.find(x => x.id === cmpId) || null : null; if (!ct) cmpId = null;
+  $("tm-cmp").innerHTML = `<option value="">比べない</option>` + others.map(x => `<option value="${x.id}"${ct && x.id === ct.id ? " selected" : ""}>${esc(x.name)}</option>`).join("");
+  $("tm-cmp").disabled = !others.length;
+  const cs = ct ? teamSummary(ct) : null;
+  $("tm-cmp-note").textContent = ct ? "多い方の数値を色付けしています（条件付きは半分として比較）" : (others.length ? "" : "キャラの入った編成が2つ以上あると比べられます");
+  const ncol = cs ? 4 : 3;
+  $("tm-eff-h").innerHTML = `<tr><th>効果（押すと内訳）</th><th>常時</th><th>条件付き</th>${cs ? `<th class="cmp">${esc(ct.name)}</th>` : ""}</tr>`;
+  const blank = (k, unit) => ({key: k, always: 0, cond: 0, mults: [], multsCond: [], unit, items: []});
+  const keys = new Set(Object.keys(s.agg)); if (cs) for (const k of Object.keys(cs.agg)) keys.add(k);
+  const rows = [...keys].map(k => s.agg[k] || blank(k, cs.agg[k].unit)).sort((a, b) => CAT_ORDER.indexOf(EFFECTS[a.key][1]) - CAT_ORDER.indexOf(EFFECTS[b.key][1]) || norm(b) - norm(a));
   let cat = "";
   $("tm-effects").innerHTML = rows.length ? rows.map(a => {
     const [label, c] = EFFECTS[a.key];
-    const head = c !== cat ? `<tr class="cat"><th colspan="3">${esc(c)}</th></tr>` : ""; cat = c;
-    const mlist = l => l.length ? (l.length === 1 ? fmtVal(l[0], "倍") : `最大${fmtVal(Math.max(...l), "倍")}（${l.length}件）`) : "";
-    const alw = a.unit === "倍" ? mlist(a.mults) : (a.always ? fmtVal(a.always, a.unit) : (a.items.some(i => !i.isCond) ? "あり" : ""));
-    const cnd = a.unit === "倍" ? mlist(a.multsCond) : (a.cond ? fmtVal(a.cond, a.unit) : (a.items.some(i => i.isCond) ? "あり" : ""));
-    const detail = a.items.map(i => `<li><b>${esc(i.who)}</b>：${esc(i.text)}${i.n && i.n < 5 && i.scope === "party" ? `<span class="tag">${i.n}人</span>` : ""}${i.isCond ? `<span class="tag">条件付き</span>` : ""}</li>`).join("");
-    return head + `<tr><td><details><summary>${esc(label)}</summary><ul class="tm-items">${detail}</ul></details></td><td class="r num">${esc(alw)}</td><td class="r num muted">${esc(cnd)}</td></tr>`;
+    const head = c !== cat ? `<tr class="cat"><th colspan="${ncol}">${esc(c)}</th></tr>` : ""; cat = c;
+    const {alw, cnd} = aggVals(a);
+    const detail = a.items.map(i => `<li><b>${esc(i.who)}</b>：${esc(i.text)}${i.n && i.n < 5 && i.scope === "party" ? `<span class="tag">${i.n}人</span>` : ""}${i.isCond ? `<span class="tag">条件付き</span>` : ""}</li>`).join("") || `<li class="muted">この編成にはありません</li>`;
+    let cls = "", cmpCell = "";
+    if (cs){
+      const b = cs.agg[a.key]; const bv = b ? aggVals(b) : {alw: "", cnd: ""};
+      const x = norm(a), y = b ? norm(b) : 0;
+      const hasA = a.items.length > 0, hasB = !!(b && b.items.length);
+      if (x > y + 1e-9 || (hasA && !hasB)) cls = "up"; else if (x + 1e-9 < y || (!hasA && hasB)) cls = "down";
+      const bt = bv.alw ? bv.alw + (bv.cnd ? `（条件付き＋${bv.cnd}）` : "") : (bv.cnd ? `条件付き ${bv.cnd}` : "—");
+      cmpCell = `<td class="r num cmp${cls === "down" ? " up" : ""}">${esc(bt)}</td>`;
+    }
+    return head + `<tr><td><details><summary>${esc(label)}</summary><ul class="tm-items">${detail}</ul></details></td><td class="r num ${cls}">${esc(alw || (a.items.length ? "" : "—"))}</td><td class="r num muted">${esc(cnd)}</td>${cmpCell}</tr>`;
   }).join("") : `<tr><td colspan="3" class="muted">キャラを入れると、パーティ全体にかかる効果と敵への効果をまとめて表示します。</td></tr>`;
   const selfBy = {}; for (const e of s.selfList) (selfBy[e.who] ||= []).push(e);
   $("tm-self").innerHTML = Object.entries(selfBy).map(([who, l]) => `<details><summary>${esc(who)}（${l.length}）</summary><ul class="tm-items">${l.map(e => `<li>${esc(EFFECTS[e.key][0])} ${esc(fmtVal(e.val, e.unit))}${e.conditional || e.dyn ? `<span class="tag">条件付き</span>` : ""}<br><small class="muted">${esc(e.text)}</small></li>`).join("")}</ul></details>`).join("") || `<p class="muted note">—</p>`;
+  renderShare();
   renderTeamSearch();
 }
 function renderRSRef(){
@@ -1980,12 +2036,7 @@ function renderRSRef(){
 }
 /* --- 編成を1枚の画像にする --- */
 function effSummaryRows(s){
-  const mlist = l => l.length ? (l.length === 1 ? fmtVal(l[0], "倍") : `最大${fmtVal(Math.max(...l), "倍")}（${l.length}件）`) : "";
-  return Object.values(s.agg).sort((a, b) => CAT_ORDER.indexOf(EFFECTS[a.key][1]) - CAT_ORDER.indexOf(EFFECTS[b.key][1]) || norm(b) - norm(a)).map(a => ({
-    cat: EFFECTS[a.key][1], label: EFFECTS[a.key][0],
-    alw: a.unit === "倍" ? mlist(a.mults) : (a.always ? fmtVal(a.always, a.unit) : (a.items.some(i => !i.isCond) ? "あり" : "")),
-    cnd: a.unit === "倍" ? mlist(a.multsCond) : (a.cond ? fmtVal(a.cond, a.unit) : (a.items.some(i => i.isCond) ? "あり" : "")),
-  }));
+  return Object.values(s.agg).sort((a, b) => CAT_ORDER.indexOf(EFFECTS[a.key][1]) - CAT_ORDER.indexOf(EFFECTS[b.key][1]) || norm(b) - norm(a)).map(a => ({cat: EFFECTS[a.key][1], label: EFFECTS[a.key][0], ...aggVals(a)}));
 }
 function loadImg(src){ return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
 async function teamImage(){
@@ -1995,7 +2046,8 @@ async function teamImage(){
   const AC = {"斬":"#c92a2a","打":"#1c6dd0","突":"#c99400","魔":"#7b3fc4","夢":"#d6336c"};
   const rows = effSummaryRows(s).slice(0, 22);
   const warns = [...s.swarn, ...s.warn.filter(w => !/未所持/.test(w))].slice(0, 6);
-  const H = P + 70 + 250 + 40 + 30 + Math.ceil(rows.length / 2) * 30 + (warns.length ? 40 + warns.length * 26 : 0) + 60;
+  const qr = QR.encode([...new TextEncoder().encode(shareURL(t))]);
+  const H = P + 70 + 250 + 40 + 30 + Math.ceil(rows.length / 2) * 30 + (warns.length ? 40 + warns.length * 26 : 0) + (qr ? 190 : 0) + 60;
   const cv = document.createElement("canvas"); const scale = 2; cv.width = W * scale; cv.height = H * scale;
   const g = cv.getContext("2d"); g.scale(scale, scale);
   g.fillStyle = "#f6f8f5"; g.fillRect(0, 0, W, H);
@@ -2033,12 +2085,211 @@ async function teamImage(){
     warns.forEach((w, k) => txt("・" + w, P, y + 26 + k * 26, 13.5, "#b02a2a", 400, W - 2 * P));
     y += 26 + warns.length * 26;
   }
+  if (qr){
+    const q = 160, x0 = W - P - q, y0 = y + 14, n = qr.length, cs = q / (n + 4);
+    rr(x0, y0, q, q, 8, "#ffffff", "#d5ddd7"); g.fillStyle = "#000000";
+    for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (qr[yy][xx]) g.fillRect(x0 + (xx + 2) * cs, y0 + (yy + 2) * cs, cs + .3, cs + .3);
+    txt("この編成をGalanthusに取り込む", P, y0 + 60, 16, "#1f2a22", 700, x0 - P - 20);
+    txt("QRコードを読み取ってURLを開くと、同じ編成（キャラ・メモリー・百花錬成・ステージ）が", P, y0 + 90, 13.5, "#5b6b60", 400, x0 - P - 20);
+    txt("新しい編成として入ります。アプリ版は「共有・読み込み」にURLを貼り付けてください。", P, y0 + 112, 13.5, "#5b6b60", 400, x0 - P - 20);
+  }
   txt("Galanthus キャラDB ・ 効果はアビリティの文章から読み取った目安です", P, H - 22, 12, "#8a988f");
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   if (!blob){ toast("画像を作れませんでした"); return; }
   const d = new Date(), pad = x => String(x).padStart(2, "0");
   downloadBlob(`galanthus_team_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`, blob);
 }
+/* --- QRコード（バイトモード・誤り訂正M・型番1〜25） --- */
+const QR = (() => {
+  const ECC = [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28];
+  const BLK = [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21];
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const divisor = deg => { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++){ for (let j = 0; j < deg; j++){ r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; };
+  const remainder = (data, div) => { const r = div.map(() => 0); for (const b of data){ const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; };
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function encode(bytes){
+    let v = 1;
+    for (; v < ECC.length; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCw(v) * 8) break;
+    if (v >= ECC.length) return null;
+    const bits = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); for (const b of bytes) put(b, 8);
+    const cap = dataCw(v) * 8;
+    put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8){ let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    const nb = BLK[v], ecl = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = divisor(ecl), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++){ const len = shortLen - ecl + (i < nShort ? 0 : 1); const d = data.slice(k, k + len); k += len; const e = remainder(d, div); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ecl || j >= nShort) all.push(b[i]); });
+    const size = v * 4 + 17;
+    const mod = Array.from({length: size}, () => new Array(size).fill(false));
+    const fn = Array.from({length: size}, () => new Array(size).fill(false));
+    const setF = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++){ setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= size || y >= size) continue; const d = Math.max(Math.abs(dx), Math.abs(dy)); setF(x, y, d !== 2 && d !== 4); }
+    const al = []; if (v > 1){ const num = Math.floor(v / 7) + 2; const step = Math.ceil((v * 4 + 4) / (num * 2 - 2)) * 2; al.push(6); for (let pos = size - 7; al.length < num; pos -= step) al.splice(1, 0, pos); }
+    al.forEach((ax, i) => al.forEach((ay, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) setF(8, i, bit(b, i));
+      setF(8, 7, bit(b, 6)); setF(8, 8, bit(b, 7)); setF(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(b, i));
+      for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(b, i));
+      setF(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7){ let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++){ const a = size - 11 + i % 3, c = Math.floor(i / 3); setF(a, c, bit(b, i)); setF(c, a, bit(b, i)); } }
+    let k = 0;
+    for (let right = size - 1; right >= 1; right -= 2){
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++){
+        const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+        if (!fn[y][x] && k < all.length * 8){ mod[y][x] = bit(all[k >>> 3], 7 - (k & 7)); k++; }
+      }
+    }
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      for (let y = 0; y < size; y++){ let run = 1, runY = 1;
+        for (let x = 0; x < size; x++){
+          if (mod[y][x]) dark++;
+          if (x > 0){ if (mod[y][x] === mod[y][x - 1]){ run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+            if (mod[x][y] === mod[x - 1][y]){ runY++; if (runY === 5) p += 3; else if (runY > 5) p++; } else runY = 1; }
+          if (x > 0 && y > 0){ const c = mod[y][x]; if (c === mod[y][x - 1] && c === mod[y - 1][x] && c === mod[y - 1][x - 1]) p += 3; }
+        } }
+      const tot = size * size; p += Math.ceil(Math.abs(dark * 20 - tot * 10) / tot - 1) * 10;
+      return p;
+    };
+    let best = 0, bp = Infinity;
+    for (let m = 0; m < 8; m++){ applyMask(m); drawFormat(m); const p = penalty(); if (p < bp){ bp = p; best = m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return mod;
+  }
+  return {encode};
+})();
+/* --- 効果の合計を文字にする --- */
+function aggVals(a){
+  const mlist = l => l.length ? (l.length === 1 ? fmtVal(l[0], "倍") : `最大${fmtVal(Math.max(...l), "倍")}（${l.length}件）`) : "";
+  return {
+    alw: a.unit === "倍" ? mlist(a.mults) : (a.always ? fmtVal(a.always, a.unit) : (a.items.some(i => !i.isCond) ? "あり" : "")),
+    cnd: a.unit === "倍" ? mlist(a.multsCond) : (a.cond ? fmtVal(a.cond, a.unit) : (a.items.some(i => i.isCond) ? "あり" : "")),
+  };
+}
+let cmpId = null;
+/* --- 編成の共有（URL・コード・QR） --- */
+// Web版はいま開いているページ、アプリ版は公開中のWeb版のURLを使う
+const SHARE_BASE = /^https:\/\/[^/]+\.github\.io\//.test(location.href) ? location.origin + location.pathname : "https://shroudf-wq.github.io/galanthus-chara-db/";
+function b64uEnc(str){ let s = ""; for (const x of new TextEncoder().encode(str)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64uDec(s){ const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/")); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new TextDecoder("utf-8", {fatal: true}).decode(a); }
+function teamCode(t){
+  const o = {n: t.name, m: t.m.map(x => x ?? 0), k: (t.mems || []).map(x => x ?? 0)};
+  if (t.st != null) o.s = t.st;
+  const rs = (t.rs || []).map(l => (l || []).filter(e => e.id).map(e => e.v != null ? [e.id, e.v] : [e.id]));
+  if (rs.some(l => l.length)) o.r = rs;
+  return "GT1." + b64uEnc(JSON.stringify(o));
+}
+function shareURL(t){ return SHARE_BASE + "#t=" + teamCode(t); }
+// 貼り付けられたURLやコードは外から来るデータなので、編成の検証（sanitizeTeamsRaw）を通す
+function parseTeamCode(txt){
+  const s = String(txt || "").trim(); if (!s || s.length > 6000) return null;
+  const mm = s.match(/GT1\.([A-Za-z0-9_-]{4,})/); if (!mm) return null;
+  let o; try { o = JSON.parse(b64uDec(mm[1])); } catch(e){ return null; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const arr = a => Array.isArray(a) ? a : [];
+  const raw = {name: vStr(o.n, 40) || "共有された編成", m: arr(o.m).slice(0, 5), mems: arr(o.k).slice(0, 5), st: o.s,
+    rs: Array.from({length: 5}, (_, i) => arr(arr(o.r)[i]).slice(0, RS_MAX).map(e => Array.isArray(e) ? {id: typeof e[0] === "string" ? e[0] : "", v: e[1]} : null))};
+  const t = sanitizeTeamsRaw([raw])[0]; if (!t) return null;
+  const known = new Set(chars.map(c => c.n)); const missing = [];
+  t.m.forEach((n, i) => { if (n != null && !known.has(n)){ missing.push(n); t.m[i] = null; t.mems[i] = null; t.rs[i] = []; } });
+  t.mems = t.mems.map(id => id != null && MEM.some(x => x.id === id) ? id : null);
+  t.rs = t.rs.map(l => l.filter(e => e.id));
+  if (t.st != null && !STAGES.some(x => x.id === t.st)) t.st = null;
+  t.id = null;
+  return {t, missing};
+}
+async function importTeam(res){
+  const {t, missing} = res;
+  if (!t.m.some(Boolean)){ toast("取り込めるキャラがいませんでした（このアプリのデータにないキャラだけでした）"); return false; }
+  if ((U.teams || []).length >= 50){ toast("編成は50個までです。使っていない編成を削除してから取り込んでください"); return false; }
+  const msg = `「${t.name}」を取り込みました` + (missing.length ? `（データにないキャラ${missing.length}人は外しました）` : "");
+  await mutate(() => {
+    // 何も入っていない最初の編成しかないときは、それと置き換える
+    const cur = U.teams && U.teams.length ? U.teams.slice() : [];
+    if (cur.length === 1 && !cur[0].m.some(Boolean)) cur.length = 0;
+    cur.push(t); U.teams = sanitizeTeams(cur); teamIdx = U.teams.length - 1;
+  }, msg);
+  try { localStorage.setItem("galanthus-team", teamIdx); } catch(e){}
+  rsOpen = null; tgtSlot = null; shareOpen = false; renderTeam();
+  return true;
+}
+function drawQR(cv, text){
+  const m = QR.encode([...new TextEncoder().encode(text)]);
+  if (!m){ cv.hidden = true; return false; }
+  const n = m.length, sc = Math.max(3, Math.floor(352 / (n + 8))), W = (n + 8) * sc;
+  cv.width = cv.height = W; cv.hidden = false;
+  const g = cv.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, W); g.fillStyle = "#000000";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) g.fillRect((x + 4) * sc, (y + 4) * sc, sc, sc);
+  return true;
+}
+let shareOpen = false;
+function renderShare(){
+  const box = $("tm-share"); if (!box) return;
+  box.hidden = !shareOpen; $("tm-share-btn").setAttribute("aria-expanded", shareOpen);
+  if (!shareOpen) return;
+  const t = curTeam(), has = t.m.some(Boolean), url = has ? shareURL(t) : "";
+  const keep = $("sh-in")?.value || "";
+  box.innerHTML = `<h3>「${esc(t.name)}」を共有</h3>`
+    + (has ? `<div><span class="lbl">共有用のURL</span><textarea id="sh-url" readonly aria-label="共有用のURL">${esc(url)}</textarea>
+        <div class="row"><button class="primary" type="button" id="sh-copy">URLをコピー</button><button class="ghost" type="button" id="sh-code">コードだけコピー</button>${navigator.share ? `<button class="ghost" type="button" id="sh-send">ほかのアプリで送る</button>` : ""}<button class="ghost" type="button" id="sh-qrsave">QRコードを保存</button></div>
+        <p class="note">URLを開くか、コードを「共有された編成を読み込む」に貼り付けると、同じ編成（キャラ・メモリー・百花錬成・ステージ）が新しい編成として入ります。所持状況やアイコンは送られません。</p></div>
+        <canvas id="sh-qr" role="img" aria-label="共有用URLのQRコード"></canvas>`
+      : `<p class="note" style="grid-column:1/-1;margin:0">キャラを入れると、共有用のURLとQRコードを作れます。</p>`)
+    + `<div class="imp"><span class="lbl">共有された編成を読み込む</span><div class="row"><input id="sh-in" placeholder="共有用のURLか、GT1. で始まるコードを貼り付け" autocomplete="off" spellcheck="false" aria-label="共有用のURLかコード"><button class="primary" type="button" id="sh-load">読み込む</button></div></div>`;
+  $("sh-in").value = keep;
+  if (has && !drawQR($("sh-qr"), url)) $("sh-url").insertAdjacentHTML("afterend", `<p class="note">内容が多すぎてQRコードにできません。URLかコードで送ってください。</p>`);
+}
+async function copyText(s, msg){
+  try { await navigator.clipboard.writeText(s); toast(msg); return; } catch(e){}
+  const ta = document.createElement("textarea"); ta.value = s; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  ta.remove(); toast(ok ? msg : "コピーできませんでした。表示されている文字を選んでコピーしてください");
+}
+function loadShareInput(){
+  const r = parseTeamCode($("sh-in").value);
+  if (!r){ toast("読み取れませんでした。共有用のURLか、GT1. で始まるコードを貼り付けてください"); return; }
+  importTeam(r);
+}
+// Web版：#t=〜 付きのURLで開かれたら、取り込むか確認する
+function checkIncomingShare(){
+  const h = location.hash; if (!/^#t=/.test(h)) return;
+  let code = h.slice(3); try { code = decodeURIComponent(code); } catch(e){}
+  const r = parseTeamCode(code);
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  if (!r){ toast("共有された編成を読み取れませんでした"); return; }
+  setView("team");
+  const box = $("tm-incoming");
+  const names = r.t.m.filter(Boolean).map(n => chars.find(c => c.n === n)?.nm).filter(Boolean);
+  const st = r.t.st != null ? STAGES.find(x => x.id === r.t.st) : null;
+  box.innerHTML = `<div><b>共有された編成「${esc(r.t.name)}」</b><br><small class="muted">${esc(names.join("、") || "（キャラなし）")}${st ? "・ステージ：" + esc(st.nm) : ""}${r.missing.length ? `・このアプリのデータにないキャラ${r.missing.length}人は外します` : ""}</small></div>`
+    + `<div class="wl-act"><button class="primary" type="button" id="in-ok">新しい編成として取り込む</button><button class="ghost" type="button" id="in-x">取り込まない</button></div>`;
+  box.hidden = false;
+  $("in-ok").onclick = async () => { box.hidden = true; await importTeam(r); };
+  $("in-x").onclick = () => { box.hidden = true; };
+  setTimeout(() => box.scrollIntoView({block: "nearest", behavior: "smooth"}), 50);
+}
+addEventListener("hashchange", () => { if (chars.length) checkIncomingShare(); });
 function renderTeamSearch(){
   const k = TF.key; const words = knWords(TF.q);
   const res = [];
@@ -2102,6 +2353,18 @@ function initTeamUI(){
   $("tm-slots").addEventListener("dragleave", e => { const col = e.target.closest?.("[data-col]"); if (col) col.querySelector(".slot")?.classList.remove("dragover"); });
   $("tm-slots").addEventListener("drop", async e => { const col = e.target.closest?.("[data-col]"); if (!col || dragFrom == null) return; e.preventDefault(); const a = dragFrom, b = Number(col.dataset.col); dragFrom = null; if (a !== b){ tgtSlot = null; await saveTeam(t => swapSlots(t, a, b)); } else renderTeam(); });
   $("tm-slots").addEventListener("dragend", () => { dragFrom = null; $("tm-slots").querySelectorAll(".dragover").forEach(x => x.classList.remove("dragover")); });
+  $("tm-share-btn").onclick = () => { shareOpen = !shareOpen; renderShare(); if (shareOpen) $("tm-share").scrollIntoView({block: "nearest", behavior: "smooth"}); };
+  $("tm-share").onclick = async e => {
+    const id = e.target.id, t = curTeam();
+    if (id === "sh-copy") copyText(shareURL(t), "URLをコピーしました");
+    else if (id === "sh-code") copyText(teamCode(t), "コードをコピーしました");
+    else if (id === "sh-send"){ try { await navigator.share({title: t.name, text: `Galanthusの編成「${t.name}」`, url: shareURL(t)}); } catch(err){} }
+    else if (id === "sh-qrsave"){ const d = new Date(), pad = x => String(x).padStart(2, "0"); $("sh-qr").toBlob(b => { if (b) downloadBlob(`galanthus_team_qr_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`, b); else toast("画像を作れませんでした"); }, "image/png"); }
+    else if (id === "sh-load") loadShareInput();
+  };
+  $("tm-share").onkeydown = e => { if (e.target.id === "sh-in" && e.key === "Enter"){ e.preventDefault(); loadShareInput(); } };
+  $("tm-share").addEventListener("focusin", e => { if (e.target.id === "sh-url") e.target.select(); });
+  $("tm-cmp").onchange = e => { const id = vNum(e.target.value); cmpId = isNo(id) ? id : null; renderTeam(); };
   $("tm-img").onclick = async () => { const b = $("tm-img"); b.disabled = true; try { await teamImage(); } catch(e){ toast("画像を作れませんでした"); } finally { b.disabled = false; } };
   $("tm-dup").onclick = async () => {
     const src = curTeam();
@@ -2174,30 +2437,87 @@ function renderStage(){
   $("st-info").innerHTML = `<div class="st-meta"><span>推奨総合力：<b class="num">${cur.rec ? cur.rec.toLocaleString() : "—"}</b></span><span>敵の弱点：${wk}</span>${cur.url ? `<a href="${esc(cur.url)}" target="_blank" rel="noopener noreferrer">wikiで攻略を見る</a>` : ""}</div>`
     + (tags ? `<div class="st-tags">${tags}</div><details class="tm-stage"><summary>注意点の説明</summary><ul class="tm-items">${hints}</ul></details>` : "")
     + (en ? `<ul class="st-en">${en}</ul>` : `<p class="muted note">敵の一覧はwikiの表から読み取れませんでした。wikiのページを見てください。</p>`)
-    + `<details id="st-cand-d"${stCand.open ? " open" : ""}><summary><b>このステージ向けの候補を探す</b></summary>
+    + `<details id="st-cand-d"${stCand.open ? " open" : ""}><summary><b>このステージ向けのおすすめ</b></summary>
+       <div class="seg st-cand-mode" role="group" aria-label="おすすめの出し方" id="st-cand-mode"><button type="button" data-m="add" aria-pressed="${stCand.mode === "add"}">今の編成に足す・入れ替える</button><button type="button" data-m="solo" aria-pressed="${stCand.mode === "solo"}">1人ずつの強さ</button></div>
        <div class="st-cand-opts"><label><input type="checkbox" class="mk" id="st-cand-own"${stCand.own ? " checked" : ""}> 所持のみ</label>${cur.wk.length ? `<label><input type="checkbox" class="mk" id="st-cand-wk"${stCand.wk ? " checked" : ""}> 弱点属性（${esc(cur.wk.join("・"))}）のみ</label>` : ""}</div>
-       <ul class="ts-list" id="st-cand"></ul><p class="note">ステージの注意点に合わせた重みで、1人ずつの効果の大きさを比べた順です。</p></details>`;
+       <ul class="ts-list" id="st-cand"></ul><p class="note" id="st-cand-note"></p></details>`;
   const d = $("st-cand-d");
   d.ontoggle = () => { stCand.open = d.open; if (d.open) renderStageCand(cur); };
   $("st-cand-own").onchange = e => { stCand.own = e.target.checked; renderStageCand(cur); };
   if ($("st-cand-wk")) $("st-cand-wk").onchange = e => { stCand.wk = e.target.checked; renderStageCand(cur); };
+  $("st-cand-mode").onclick = e => { const m = e.target.dataset.m; if (!m || m === stCand.mode) return; stCand.mode = m; $("st-cand-mode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); renderStageCand(cur); };
   if (stCand.open) renderStageCand(cur);
 }
-const stCand = {open: false, own: true, wk: true, key: "", list: []};
+const stCand = {open: false, own: true, wk: true, mode: "add", key: "", list: []};
+// 今の編成に1人足す（5人いるときは1人入れ替える）と、ステージに合わせた点数がどれだけ上がるか
+function stageFit(stage, own, wkOnly){
+  const t = curTeam(), w = stageWeights(stage), byNo = new Map(chars.map(c => [c.n, c]));
+  const base = scoreTeam(t, w), s0 = teamSummary(t);
+  const empty = t.m.indexOf(null);
+  const pool = chars.filter(c => (!own || c.own) && (!wkOnly || stage.wk.includes(c.a)) && !t.m.includes(c.n) && charEffects(c).length);
+  const solo = pool.map(c => ({c, s: scoreTeam({m: [c.n, null, null, null, null], mems: [], rs: []}, w)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 60);
+  const out = [];
+  for (const {c} of solo){
+    let best = null;
+    for (const i of empty >= 0 ? [empty] : [0, 1, 2, 3, 4]){
+      if (t.m.some((n, j) => n != null && j !== i && BASE(byNo.get(n)?.nm) === BASE(c.nm))) continue;
+      const tt = {...t, m: t.m.slice(), mems: (t.mems || []).slice(), rs: (t.rs || []).map(l => (l || []).slice())};
+      tt.m[i] = c.n; tt.rs[i] = [];
+      const g = scoreTeam(tt, w) - base;
+      if (!best || g > best.g) best = {g, i, tt};
+    }
+    if (best && best.g > 0.01) out.push({c, ...best});
+  }
+  out.sort((a, b) => b.g - a.g);
+  const before = new Set(s0.swTags);
+  return out.slice(0, 20).map(x => {
+    const s1 = teamSummary(x.tt), after = new Set(s1.swTags);
+    const fixed = [...before].filter(k => !after.has(k)).map(k => STAGE_TAGS[k][0]);
+    const added = Object.keys(s1.agg).filter(k => !s0.agg[k] && w[k] > 0).sort((a, b) => w[b] - w[a]).slice(0, 3).map(k => EFFECTS[k][0]);
+    const grown = added.length ? [] : Object.keys(s1.agg).filter(k => s0.agg[k] && w[k] > 0 && norm(s1.agg[k]) > norm(s0.agg[k]) + 1e-9).sort((a, b) => w[b] * (norm(s1.agg[b]) - norm(s0.agg[b])) - w[a] * (norm(s1.agg[a]) - norm(s0.agg[a]))).slice(0, 3).map(k => EFFECTS[k][0]);
+    return {c: x.c, slot: empty >= 0 ? null : x.i, out: empty >= 0 ? null : byNo.get(t.m[x.i]), fixed, added, grown};
+  });
+}
 function renderStageCand(stage){
   const box = $("st-cand"); if (!box) return;
   const wkOnly = stCand.wk && stage.wk.length;
-  const key = [stage.id, stCand.own, wkOnly, chars.length, Object.keys(U.own).length, DATA_REV].join("|");
+  const t = curTeam();
+  const sig = stCand.mode === "add" ? JSON.stringify([t.m, t.mems, t.rs]) : "";
+  const key = [stage.id, stCand.own, wkOnly, stCand.mode, sig, chars.length, Object.keys(U.own).length, DATA_REV].join("|");
   if (stCand.key !== key){
     const w = stageWeights(stage);
-    const pool = chars.filter(c => (!stCand.own || c.own) && (!wkOnly || stage.wk.includes(c.a)) && charEffects(c).length);
-    stCand.list = pool.map(c => ({c, s: scoreTeam({m: [c.n, null, null, null, null], mems: [], rs: []}, w)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 30)
-      .map(({c}) => { const effs = charEffects(c).filter(e => w[e.key] && e.scope !== "self").sort((a, b) => (w[b.key] || 0) - (w[a.key] || 0)); return {c, txt: [...new Set(effs.map(e => EFFECTS[e.key][0]))].slice(0, 4).join("・")}; });
+    if (stCand.mode === "add") stCand.list = stageFit(stage, stCand.own, wkOnly);
+    else {
+      const pool = chars.filter(c => (!stCand.own || c.own) && (!wkOnly || stage.wk.includes(c.a)) && charEffects(c).length);
+      stCand.list = pool.map(c => ({c, s: scoreTeam({m: [c.n, null, null, null, null], mems: [], rs: []}, w)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 30)
+        .map(({c}) => { const effs = charEffects(c).filter(e => w[e.key] && e.scope !== "self").sort((a, b) => (w[b.key] || 0) - (w[a.key] || 0)); return {c, txt: [...new Set(effs.map(e => EFFECTS[e.key][0]))].slice(0, 4).join("・")}; });
+    }
     stCand.key = key;
   }
-  const inTeam = new Set(curTeam().m);
-  box.innerHTML = stCand.list.map(({c, txt}) => `<li data-n="${esc(c.n)}">${iconHTML(c)}<div class="ts-txt"><b>${esc(c.nm)}</b><small><span class="attr ${esc(c.a)}">${esc(c.a)}</span> ${esc(txt)}</small></div><span></span><button class="ghost" type="button" data-add="${esc(c.n)}"${inTeam.has(c.n) ? " disabled" : ""}>${inTeam.has(c.n) ? "編成中" : "入れる"}</button></li>`).join("") || `<li class="muted">条件に合うキャラがいません。</li>`;
-  box.onclick = e => { const n = Number(e.target.dataset.add); if (isNo(n)) addToTeam(n); else { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); } };
+  const full = !t.m.includes(null);
+  $("st-cand-note").textContent = stCand.mode === "add"
+    ? (full ? "5人埋まっているので、1人入れ替えたときに一番良くなる組み合わせを、良くなる順に出しています。「対策」はステージの注意点が消えるものです。" : "今の編成に1人足したときに、ステージの注意点に合わせた効果の合計が大きく上がる順です。「対策」はステージの注意点が消えるものです。")
+    : "ステージの注意点に合わせた重みで、1人ずつの効果の大きさを比べた順です。";
+  const inTeam = new Set(t.m);
+  box.innerHTML = stCand.list.map(x => {
+    const why = stCand.mode === "add"
+      ? (x.fixed.length ? `<span class="st-fix">対策：${esc(x.fixed.join("・"))}</span> ` : "") + esc(x.added.length ? "追加：" + x.added.join("・") : x.grown.length ? "強化：" + x.grown.join("・") : "本人にかかる効果が大きい")
+      : esc(x.txt);
+    const btn = x.slot != null
+      ? `<button class="ghost" type="button" data-add="${esc(x.c.n)}" data-slot="${x.slot}" title="${esc(x.out?.nm || "")}と入れ替え">${esc(BASE(x.out?.nm || "") || x.slot + 1 + "番目")}と交代</button>`
+      : `<button class="ghost" type="button" data-add="${esc(x.c.n)}"${inTeam.has(x.c.n) ? " disabled" : ""}>${inTeam.has(x.c.n) ? "編成中" : "入れる"}</button>`;
+    return `<li data-n="${esc(x.c.n)}">${iconHTML(x.c)}<div class="ts-txt"><b>${esc(x.c.nm)}</b><small><span class="attr ${esc(x.c.a)}">${esc(x.c.a)}</span> ${why}</small></div><span></span>${btn}</li>`;
+  }).join("") || `<li class="muted">${stCand.mode === "add" ? "今の編成より良くなる候補が見つかりませんでした。" : "条件に合うキャラがいません。"}</li>`;
+  box.onclick = async e => {
+    const n = Number(e.target.dataset.add);
+    if (isNo(n)){
+      const sl = e.target.dataset.slot;
+      if (sl != null){ const i = Number(sl); const nm = chars.find(c => c.n === curTeam().m[i])?.nm || "キャラ"; await saveTeam(tt => { tt.m[i] = n; tt.rs[i] = []; }, `${nm}と入れ替えました`); }
+      else addToTeam(n);
+      return;
+    }
+    const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n));
+  };
 }
 function memOptionsHTML(){
   const own = MEM.filter(m => U.mown?.[m.id]); const rest = MEM.filter(m => !U.mown?.[m.id]);
@@ -3276,6 +3596,7 @@ async function checkRemote(manual){
   $("icpanel").hidden = false;
   renderUsage();
   onData();
+  checkIncomingShare();
   if (!Object.keys(U.own).length && !Object.keys(U.made).length && !Object.keys(U.mown).length && !Object.keys(iconURL).length){
     let dismissed = false; try { dismissed = localStorage.getItem("galanthus-welcome") === "x"; } catch(e){}
     $("welcome").hidden = dismissed;
