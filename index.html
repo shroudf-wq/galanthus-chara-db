@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QUXdU+pR5ryoE0fLe86/qvctMqS8zpb/CNG9dxf/fp8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yHs65hapO0ez5JtYTAozx+3WbM52g7ZWuUVq9j1W0DI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -591,6 +591,83 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
 :root[data-theme="c"][data-nat] .zgrid li.sel,:root[data-theme="c"][data-nat] nav.tabs button[aria-selected="true"]{border-color:var(--accent)}
 :root[data-theme="c"][data-nat] .own.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 :root[data-theme="d"] #home-lim-go,:root[data-theme="d"] .hp-h .ghost{white-space:nowrap;flex:none}
+
+/* 探す・比べる */
+nav.tabs button.gsbtn{display:inline-flex;align-items:center;gap:6px}
+nav.tabs button.gsbtn kbd{font:11px/1.4 ui-monospace,monospace;border:1px solid var(--line-strong);border-radius:4px;padding:0 4px;color:var(--faint)}
+.ghost.sm{padding:2px 8px;font-size:12px}
+.fp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.fp-chips .lbl,.ef-row .lbl{font-size:12px;color:var(--muted)}
+.ef-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.ef-row label.chk{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}
+.tag.ef{background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+td.efc{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme="dark"] .tag.ef,:root:not([data-theme]) .tag.ef{color:var(--fg)}
+dialog.dlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);padding:0;width:min(720px,calc(100% - 20px));max-height:calc(100dvh - 40px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog.dlg[open]{display:flex;flex-direction:column}
+dialog.dlg::backdrop{background:rgba(10,20,14,.45)}
+dialog.gs{margin-top:7vh}
+.dlg-h{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.dlg-h h2{font-size:15px;margin:0;flex:1}
+.dlg-h .x{flex:none}
+.gs-q{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.gs-out{overflow-y:auto;padding:6px 8px 12px}
+.gs-hint{color:var(--muted);font-size:13px;padding:8px 6px;margin:0;line-height:1.7}
+.gs-g h3{font-size:12px;color:var(--muted);margin:10px 6px 4px;font-weight:700}
+.gs-g h3 small{font-weight:400}
+.gs-it{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r);cursor:pointer}
+.gs-it:hover,.gs-it.on{background:var(--accent-soft)}
+.gs-it .ic{flex:none}
+.gs-m{display:flex;flex-direction:column;min-width:0;flex:1}
+.gs-m b{font-weight:600}
+.gs-m small{color:var(--muted);font-size:12px}
+.gs-m .gs-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-r{flex:none}
+.gs-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font-size:13px}
+.gs-out mark{background:#ffe08a;color:inherit;border-radius:2px}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:19;display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:calc(100% - 20px);overflow-x:auto;font-size:13px}
+.cmpbar .lbl{color:var(--muted);font-size:12px;white-space:nowrap}
+.cmpbar .cb-it{display:inline-flex;align-items:center;gap:2px;background:var(--sunk);border-radius:999px;padding:2px 4px 2px 10px;white-space:nowrap}
+.cmpbar .cb-it button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+.cmpbar .primary,.cmpbar .ghost{white-space:nowrap;padding:4px 12px;border-radius:999px}
+body.has-cmp .toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body.has-cmp .wrap{padding-bottom:72px}
+dialog.cmp{width:min(1180px,calc(100% - 20px))}
+.dlg-h label.chk{display:flex;gap:4px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+#cmp-body{overflow:auto;padding:0 0 12px}
+.cmp-scroll{overflow-x:auto}
+.cmpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.cmpt.cols2{min-width:520px}.cmpt.cols3{min-width:720px}
+.cmpt th,.cmpt td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.cmpt th.cl{width:120px;color:var(--muted);font-weight:500;font-size:12px}
+.cmpt th.cl small{display:block;color:var(--faint);font-size:10.5px}
+.cmpt thead th{position:sticky;top:0;background:var(--surface);z-index:1;border-bottom:2px solid var(--line-strong)}
+.cmp-hd{display:flex;gap:8px;align-items:center}
+.cmp-hd>div{min-width:0;flex:1;display:flex;flex-direction:column}
+.cmp-hd small{color:var(--muted);font-weight:400}
+.cmp-nm{font-weight:700;text-align:left;font-size:14px}
+.cmpt tr.cmp-sec th{background:var(--sunk);font-size:12px;color:var(--muted);font-weight:700;padding:5px 8px}
+.cmpt tr.same td{color:var(--muted)}
+.cmpt td.best{background:var(--accent-soft);font-weight:700}
+.cmpt td.none{color:var(--faint)}
+.cmpt td.num .g{margin-left:6px}
+.cmpt .dv{display:block;color:var(--faint);font-size:11px;font-weight:400}
+.cmp-sk{margin-bottom:6px}.cmp-sk div{font-size:12px;color:var(--muted)}
+.cmp-ab{margin:4px 0 0;padding-left:16px}
+.cmp-ab li{margin:2px 0}
+.cmp-ab li.co{color:var(--faint)}
+.cmp-ab li.un{font-weight:500}
+.cmp-add{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.cmp-add input{padding:5px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit;min-width:220px}
+.cmp-res{display:flex;flex-wrap:wrap;gap:6px}
+.sh-tools{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 8px}
+@media (max-width:720px){
+  dialog.dlg{width:100%;max-width:100%;max-height:100dvh;height:100dvh;margin:0;border-radius:0;border:0}
+  nav.tabs button.gsbtn kbd{display:none}
+  .cmpt th.cl{width:76px;position:sticky;left:0;background:var(--surface);z-index:1}
+  .cmpt thead th.cl{z-index:2}
+  .cmpt.cols2{min-width:400px}.cmpt.cols3{min-width:600px}
+}
 </style>
 </head>
 <body>
@@ -617,6 +694,7 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
     <button role="tab" id="tab-mem" aria-selected="false" data-view="mem">メモリー</button>
     <button role="tab" id="tab-team" aria-selected="false" data-view="team">編成</button>
     <button role="tab" id="tab-add" aria-selected="false" data-view="add">登録・管理</button>
+    <button type="button" class="gsbtn" id="btn-gs" title="キャラ・スキル・アビリティ・メモリーをまとめて探す（/ または Ctrl+K）">探す<kbd>/</kbd></button>
     <span class="spacer"></span>
         <label class="sel themesel">見た目 <select id="theme-sel" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
@@ -653,11 +731,12 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
             <button id="m-rank" data-mode="rank" aria-pressed="false">順位</button>
             <button id="m-pct" data-mode="pct" aria-pressed="false">割合</button>
           </div>
-          <div class="sortm"><select id="sortsel" aria-label="並べ替え"><option value="n">No.順</option><option value="tot">総合力</option><option value="hp">HP</option><option value="at">攻撃力</option><option value="df">防御力</option><option value="mv">移動力</option><option value="nm">名前</option><option value="y">実装年度</option></select><button class="ghost" type="button" id="sortdir" aria-label="並び順を反転">↓</button></div>
+          <div class="sortm"><select id="sortsel" aria-label="並べ替え"><option value="n">No.順</option><option value="tot">総合力</option><option value="hp">HP</option><option value="at">攻撃力</option><option value="df">防御力</option><option value="mv">移動力</option><option value="nm">名前</option><option value="y">実装年度</option><option value="ef">効果の大きさ</option></select><button class="ghost" type="button" id="sortdir" aria-label="並び順を反転">↓</button></div>
           <button class="ghost fbtn" id="ftoggle" type="button" aria-expanded="false" aria-controls="fpanel">絞り込み<span class="badge" id="fcount" hidden></span></button>
           <button class="ghost" id="reset">クリア</button>
           <button class="ghost" type="button" id="selmode" aria-pressed="false">まとめて選ぶ</button>
         </div>
+        <div class="fp-chips" id="fp-chips" hidden></div>
         <div id="fpanel" class="fpanel">
         <div class="trow">
           <div class="group" id="f-attr"><span class="lbl">属性</span></div>
@@ -675,6 +754,12 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
           <label class="sel">育成 <select id="f-grow"><option value="">すべて</option><option value="b">開花済み</option><option value="nb">未開花</option><option value="s">昇華済み</option><option value="e">専用装備★6（錬成できる）</option><option value="m">メモあり</option></select></label>
           <label class="sel">コラボ <select id="f-cb"><option value="">すべて</option><option value="no">コラボを除く</option><option value="キャラ">コラボキャラのみ</option><option value="衣装">コラボ衣装の花騎士のみ</option><option value="any">コラボすべて</option></select></label>
           <label class="sel">新着 <select id="f-nw"><option value="">すべて</option><option value="1">NEWのみ</option></select></label>
+        </div>
+        <div class="trow ef-row">
+          <label class="sel">効果で探す <select id="f-ef" aria-label="効果の種類で探す"><option value="">指定なし</option></select></label>
+          <label class="sel">対象 <select id="f-es" aria-label="効果の対象"><option value="">だれでも</option><option value="party">味方（複数）</option><option value="self">自身</option><option value="enemy">敵</option></select></label>
+          <label class="chk"><input type="checkbox" id="f-ex"> 条件付きを除く</label>
+          <span class="lbl">選ぶと持っているキャラだけになり、「効果の大きさ」順に並びます</span>
         </div>
         <div class="trow fp-row">
           <label class="sel">保存した条件 <select id="fp-sel"><option value="">選ぶ…</option></select></label>
@@ -890,6 +975,15 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog" aria-labelledby="sh-name"></aside>
 <div class="toast" id="toast" hidden></div>
+<div class="cmpbar" id="cmpbar" hidden></div>
+<dialog class="dlg gs" id="gs" aria-label="まとめて探す">
+  <div class="dlg-h"><input class="gs-q" id="gs-q" type="search" placeholder="名前・スキル・アビリティ・メモリー・効果（例：なず、軽減）" autocomplete="off" aria-label="まとめて探す"><button class="x" type="button" id="gs-x" aria-label="閉じる">×</button></div>
+  <div class="gs-out" id="gs-out" role="listbox" aria-label="検索結果"></div>
+</dialog>
+<dialog class="dlg cmp" id="cmp" aria-labelledby="cmp-h">
+  <div class="dlg-h"><h2 id="cmp-h">キャラを比べる</h2><label class="chk"><input type="checkbox" id="cmp-diff"> 違いだけ表示</label><button class="ghost sm" type="button" id="cmp-clr">空にする</button><button class="x" type="button" id="cmp-x" aria-label="閉じる">×</button></div>
+  <div id="cmp-body"></div>
+</dialog>
 
 <script>
 (() => {
@@ -956,7 +1050,7 @@ let chars = [];            // merged list
 let calc = {};             // stat -> sorted ascending values
 let view = "home", mode = "val", limit = 400;
 let sortKey = "n", sortDir = 1;
-const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"" };
+const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"", ef:"", es:"", ex:"" };
 let NEWSET = new Set(), lastRows = [], selMode = false; const SEL = new Set();
 
 /* ---------- storage of UI prefs (per viewer, optional) ---------- */
@@ -1118,12 +1212,13 @@ function sanitizeNotes(x){
   }
   return o;
 }
-const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb"], FP_SET = ["attr","nat","rar","tp"];
+const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb","ef","es","ex"], FP_SET = ["attr","nat","rar","tp"];
 function sanitizeFps(x){
   if (!Array.isArray(x)) return [];
   return x.slice(0, 30).filter(z => z && typeof z === "object" && z.f && typeof z.f === "object").map(z => {
     const f = {}; for (const k of FP_STR) f[k] = vStr(z.f[k], 60); for (const k of FP_SET) f[k] = Array.isArray(z.f[k]) ? z.f[k].slice(0, 30).map(v => vStr(v, 30)).filter(Boolean) : [];
-    const sk = COLS.some(c => c.k === z.sk) ? z.sk : "n";
+    const sk = COLS.some(c => c.k === z.sk) || z.sk === "ef" ? z.sk : "n";
+    if (!Object.prototype.hasOwnProperty.call(EFFECTS, f.ef)) f.ef = ""; if (!["", "party", "self", "enemy"].includes(f.es)) f.es = ""; if (f.ex !== "1") f.ex = "";
     return {name: vStr(z.name, 30) || "条件", f, sk, sd: z.sd === -1 ? -1 : 1};
   });
 }
@@ -1337,6 +1432,7 @@ function matches(c){
     if (F.grow === "s" && !g.s) return false; if (F.grow === "e" && !g.e) return false; if (F.grow === "m" && !g.t) return false; }
   if (F.nw && !NEWSET.has(c.n)) return false;
   if (F.cb){ const cb = c.cb || ""; if (F.cb === "no" ? cb : F.cb === "any" ? !cb : cb !== F.cb) return false; }
+  if (F.ef && !efHit(c)) return false;
   return true;
 }
 
@@ -1348,10 +1444,12 @@ const COLS = [
 ];
 function renderHead(){
   $("thead").innerHTML = COLS.map(c => `<th class="${c.cls||""}" data-k="${c.k}"${sortKey===c.k?` aria-sort="${sortDir>0?"ascending":"descending"}"`:""}>${c.l}</th>`).join("");
+  if (F.ef) $("thead").querySelector('th[data-k="nm"]').insertAdjacentHTML("afterend", `<th data-k="ef"${sortKey==="ef"?` aria-sort="${sortDir>0?"ascending":"descending"}"`:""}>効果</th>`);
 }
 function sortVal(c,k){
   if (k==="r") return RAR_KEY[c.r]||0;
   if (k==="own"||k==="made") return c[k]?1:0;
+  if (k==="ef"){ const h = efHit(c); return h ? h.score : -1; }
   return c[k];
 }
 function statCell(c,k){
@@ -1374,7 +1472,7 @@ function render(){
   document.querySelectorAll("#lmode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lm === LMODE));
   if (LMODE === "grid"){
     $("tbody").innerHTML = ""; $("cardlist").hidden = true; $("cardlist").innerHTML = ""; $("tablebox").hidden = true;
-    $("zgrid").innerHTML = (shown.length ? shown.map(c => `<li data-n="${esc(c.n)}" class="${c.own ? "" : "missing"}${SEL.has(c.n) ? " sel" : ""}"><span class="ring ${esc(c.a)}">${iconHTML(c)}</span><span class="zn">${esc(c.nm)}</span><span class="zr">${esc(c.r)}・${esc(c.tp || "")}</span>${c.nw ? `<span class="tag new">NEW</span>` : ""}</li>`).join("") : `<li class="muted" style="grid-column:1/-1;cursor:default">条件に合うキャラがいません。</li>`)
+    $("zgrid").innerHTML = (shown.length ? shown.map(c => `<li data-n="${esc(c.n)}" class="${c.own ? "" : "missing"}${SEL.has(c.n) ? " sel" : ""}"><span class="ring ${esc(c.a)}">${iconHTML(c)}</span><span class="zn">${esc(c.nm)}</span><span class="zr">${esc(c.r)}・${esc(c.tp || "")}</span>${c.nw ? `<span class="tag new">NEW</span>` : ""}${efTag(c)}</li>`).join("") : `<li class="muted" style="grid-column:1/-1;cursor:default">条件に合うキャラがいません。</li>`)
       + (rows.length > limit ? `<li style="grid-column:1/-1;cursor:default"><button class="ghost" type="button" id="zg-more">さらに表示（残り${rows.length - limit}体）</button></li>` : "");
     return;
   }
@@ -1393,7 +1491,7 @@ function render(){
       <td><span class="attr ${esc(c.a)}">${esc(c.a)}</span></td>
       <td>${esc(c.k)}</td>
       <td class="name" title="${esc(c.nm)}"><span class="nmcell">${iconHTML(c)}<span>${esc(c.nm)}</span>${c.nw?`<span class="tag new">NEW</span>`:""}${cbTag(c)}${growTags(c)}</span></td>
-      <td class="rar">${esc(c.r)}</td>
+      ${F.ef ? `<td class="efc">${efTag(c)}</td>` : ""}<td class="rar">${esc(c.r)}</td>
       <td class="tp">${esc(c.tp||"")}</td>
       <td class="r">${statCell(c,"hp")}</td><td class="r">${statCell(c,"at")}</td><td class="r">${statCell(c,"df")}</td><td class="r">${statCell(c,"mv")}</td><td class="r">${statCell(c,"tot")}</td>
       <td class="r num">${esc(c.y||"")}</td>
@@ -1404,7 +1502,7 @@ function render(){
     </tr>`;
   }).join("");
   $("more").hidden = rows.length <= limit;
-  if (!rows.length) $("tbody").innerHTML = `<tr><td colspan="${COLS.length}" style="text-align:center;padding:24px;color:var(--muted);cursor:default">条件に合うキャラがいません。条件をゆるめてください。</td></tr>`;
+  if (!rows.length) $("tbody").innerHTML = `<tr><td colspan="${COLS.length + (F.ef ? 1 : 0)}" style="text-align:center;padding:24px;color:var(--muted);cursor:default">条件に合うキャラがいません。条件をゆるめてください。</td></tr>`;
 }
 const MOBILE = matchMedia("(max-width: 720px)");
 MOBILE.addEventListener?.("change", () => render());
@@ -1414,7 +1512,7 @@ function cardHTML(c){
   return `<li data-n="${esc(c.n)}" class="${SEL.has(c.n)?"sel":""}">${iconHTML(c)}
     <div class="cl-name"><span class="no">${esc(c.n)}</span>${esc(c.nm)}</div>
     <button class="own ${c.own?"on":"off"}" data-act="own" aria-label="所持を切り替え">${c.own?"所持":"未所持"}</button>
-    <div class="cl-meta"><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span>${c.tp?`<span>${esc(c.tp)}</span>`:""}<span>${esc(c.y||"")}</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${c.made?`<span class="tag">作成済み</span>`:""}${c.nw?`<span class="tag new">NEW</span>`:""}${cbTag(c)}${growTags(c)}</div>
+    <div class="cl-meta"><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span>${c.tp?`<span>${esc(c.tp)}</span>`:""}<span>${esc(c.y||"")}</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${c.made?`<span class="tag">作成済み</span>`:""}${c.nw?`<span class="tag new">NEW</span>`:""}${cbTag(c)}${growTags(c)}${efTag(c)}</div>
     <div class="cl-stats">${stat("hp","HP")}${stat("at","攻撃")}${stat("df","防御")}${stat("mv","移動")}${stat("tot","総合")}</div></li>`;
 }
 function cbTag(c){ return c.cb === "キャラ" ? `<span class="tag cb" title="他の作品から来たコラボキャラ">コラボ</span>` : c.cb === "衣装" ? `<span class="tag cb" title="花騎士がコラボ作品の衣装を着たもの">コラボ衣装</span>` : ""; }
@@ -1428,7 +1526,8 @@ function renderSelBar(){
   $("selmode").setAttribute("aria-pressed", selMode); $("selmode").textContent = selMode ? "選ぶのをやめる" : "まとめて選ぶ";
   if (!selMode) return;
   bar.innerHTML = `<b>${SEL.size}体を選択中</b><button class="ghost" type="button" data-sb="all">表示中の${lastRows.length}体をすべて選ぶ</button><button class="ghost" type="button" data-sb="none"${SEL.size ? "" : " disabled"}>選択を外す</button>`
-    + `<button class="primary" type="button" data-sb="own"${SEL.size ? "" : " disabled"}>所持にする</button><button class="ghost" type="button" data-sb="unown"${SEL.size ? "" : " disabled"}>未所持にする</button><button class="ghost" type="button" data-sb="made"${SEL.size ? "" : " disabled"}>作成済みにする</button>`;
+    + `<button class="primary" type="button" data-sb="own"${SEL.size ? "" : " disabled"}>所持にする</button><button class="ghost" type="button" data-sb="unown"${SEL.size ? "" : " disabled"}>未所持にする</button><button class="ghost" type="button" data-sb="made"${SEL.size ? "" : " disabled"}>作成済みにする</button>`
+    + `<button class="ghost" type="button" data-sb="cmp"${SEL.size >= 2 && SEL.size <= CMP_MAX ? "" : " disabled"} title="2〜3体を選ぶと並べて比べられます">選んだ${SEL.size >= 2 && SEL.size <= CMP_MAX ? SEL.size + "体" : "2〜3体"}を比べる</button>`;
 }
 function toggleSel(n){ if (SEL.has(n)) SEL.delete(n); else SEL.add(n); render(); }
 $("selmode").onclick = () => { selMode = !selMode; if (!selMode) SEL.clear(); render(); };
@@ -1436,6 +1535,7 @@ $("selbar").onclick = async e => {
   const a = e.target.dataset.sb; if (!a) return;
   if (a === "all"){ for (const n of lastRows) SEL.add(n); render(); return; }
   if (a === "none"){ SEL.clear(); render(); return; }
+  if (a === "cmp"){ if (SEL.size < 2 || SEL.size > CMP_MAX) return; CMP = [...SEL].slice(0, CMP_MAX); cmpSave(); openCmp(); return; }
   const ns = [...SEL]; if (!ns.length) return;
   const label = a === "own" ? "所持にしました" : a === "unown" ? "未所持にしました" : "作成済みにしました";
   await mutate(() => { for (const n of ns){ if (a === "own") U.own[n] = 1; else if (a === "unown") delete U.own[n]; else U.made[n] = 1; } }, `${ns.length}体を${label}`);
@@ -1443,7 +1543,7 @@ $("selbar").onclick = async e => {
 };
 function activeFilterCount(){
   let n = F.attr.size + F.nat.size + F.rar.size + F.tp.size;
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb"]) if (F[k]) n++;
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef"]) if (F[k]) n++;
   return n;
 }
 function updateFilterBadge(){ const n = activeFilterCount(); $("fcount").hidden = !n; $("fcount").textContent = n; }
@@ -2828,6 +2928,7 @@ function openSheet(n){
       <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
       <div class="sh-nav"><button class="ghost" type="button" id="sh-prev" aria-label="前のキャラ" title="前のキャラ（←）">‹</button><button class="ghost" type="button" id="sh-next" aria-label="次のキャラ" title="次のキャラ（→）">›</button><button class="x" id="sh-close" aria-label="閉じる">×</button></div></div>
     <div class="sheet-b">
+      <div class="sh-tools"><button class="ghost sm" type="button" id="sh-cmp">${CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"}</button>${(CMP.includes(c.n) ? CMP.length >= 2 : CMP.length >= 1 && CMP.length < CMP_MAX) ? `<button class="ghost sm" type="button" id="sh-cmpgo">${CMP.includes(c.n) ? "" : "入れて"}比べる（${CMP.includes(c.n) ? CMP.length : CMP.length + 1}体）</button>` : ""}</div>
       <div class="statlist">${STATS.map(([k,l])=>{const m=mOf(c,k); return `<span class="k">${l}</span><span class="pbar"><i style="width:${(m.pct*100).toFixed(1)}%"></i></span><span class="v">${esc(c[k])}</span><span class="p">${m.rank}位・${(m.pct*100).toFixed(1)}%</span><span class="g ${m.grade}">${m.grade}</span>`;}).join("")}</div>
       <div id="cropper" hidden></div>
       <div class="artbox" id="artbox"></div>
@@ -2844,6 +2945,9 @@ function openSheet(n){
   $("sh-prev").disabled = at <= 0; $("sh-next").disabled = at < 0 || at >= order.length - 1;
   bindNote(c);
   showArt(n);
+  gsRemember(n);
+  $("sh-cmp").onclick = () => { cmpToggle(c.n, true); $("sh-cmp").textContent = CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"; toast(CMP.includes(c.n) ? `${c.nm}を比べるに入れました（${CMP.length}/${CMP_MAX}）` : `${c.nm}を比べるから外しました`); };
+  if ($("sh-cmpgo")) $("sh-cmpgo").onclick = () => { if (!CMP.includes(c.n) && CMP.length < CMP_MAX){ CMP.push(c.n); cmpSave(); } closeSheet(); openCmp(); };
   if (!canWrite) return;
   if ($("ic-set")) $("ic-set").onclick = () => startCrop(c);
   if ($("ic-del")) $("ic-del").onclick = async () => {
@@ -3352,13 +3456,16 @@ function bindNote(c){
 function closeSheet(){ $("sheet").hidden = true; $("scrim").hidden = true; openNo = null; if (artShown){ URL.revokeObjectURL(artShown); artShown = null; } }
 $("scrim").onclick = closeSheet;
 document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")){ e.preventDefault(); if ($("gs").open) gsClose(); else gsOpen(); return; }
+  if (document.querySelector("dialog[open]")) return;
   const typing = e.target.closest?.("input, textarea, select, [contenteditable]");
   if (e.key==="Escape" && openNo!==null){ closeSheet(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (openNo !== null && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ e.preventDefault(); sheetStep(e.key === "ArrowLeft" ? -1 : 1); return; }
   if (e.key === "/" && openNo === null){
-    const id = view === "list" ? "q" : view === "team" ? "ts-q" : view === "mem" ? "mq" : null;
-    if (id && $(id)){ e.preventDefault(); $(id).focus(); }
+    const id = view === "team" ? "ts-q" : view === "mem" ? "mq" : null;
+    e.preventDefault();
+    if (id && $(id)) $(id).focus(); else gsOpen();
   }
 });
 
@@ -3380,11 +3487,14 @@ $("tbody").addEventListener("click", async e => {
 $("thead").addEventListener("click", e => {
   const th = e.target.closest("th[data-k]"); if (!th) return;
   const k = th.dataset.k;
-  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (COLS.find(c=>c.k===k).stat || k==="r" || k==="y") ? -1 : 1; }
+  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (COLS.find(c=>c.k===k)?.stat || k==="r" || k==="y" || k==="ef") ? -1 : 1; }
   savePrefs(); render();
 });
 let qt; $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(()=>{ F.q = e.target.value.trim(); limit=400; render(); }, 120); });
 let qat; $("qa").addEventListener("input", e => { clearTimeout(qat); qat = setTimeout(()=>{ F.qa = e.target.value.trim().toLowerCase(); limit=400; render(); }, 200); });
+$("f-ef").onchange = e => { F.ef = e.target.value; if (F.ef && sortKey !== "ef"){ sortKey = "ef"; sortDir = -1; savePrefs(); } if (!F.ef && sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); } buildEfFilter(); limit = 400; render(); };
+$("f-es").onchange = e => { F.es = e.target.value; limit = 400; render(); };
+$("f-ex").onchange = e => { F.ex = e.target.checked ? "1" : ""; limit = 400; render(); };
 for (const [id,key] of [["f-year","year"],["f-src","src"],["f-like","like"],["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"]])
   $(id).addEventListener("change", e => { F[key] = e.target.value; limit=400; render(); });
 document.querySelectorAll(".seg.vmode button").forEach(b => b.onclick = () => {
@@ -3392,7 +3502,9 @@ document.querySelectorAll(".seg.vmode button").forEach(b => b.onclick = () => {
 });
 $("reset").onclick = () => {
   F.q=""; $("q").value=""; F.qa=""; $("qa").value=""; F.attr.clear(); F.nat.clear(); F.rar.clear(); F.tp.clear();
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb"]) F[k]="";
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","es","ex"]) F[k]="";
+  if (sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); }
+  buildEfFilter();
   ["f-own","f-made","f-grade","f-grow","f-nw","f-cb"].forEach(id=>$(id).value="");
   $("fp-sel").value = ""; $("fp-del").disabled = true;
   limit=400; buildFilters(); render();
@@ -3402,15 +3514,11 @@ function renderFps(){
   const l = U.fps || []; const cur = $("fp-sel").value;
   $("fp-sel").innerHTML = `<option value="">${l.length ? "選ぶ…" : "（まだありません）"}</option>` + l.map((z, i) => `<option value="${i}"${String(i) === cur ? " selected" : ""}>${esc(z.name)}</option>`).join("");
   $("fp-del").disabled = $("fp-sel").value === "";
+  if (typeof renderFpChips === "function") renderFpChips();
 }
 $("fp-sel").onchange = e => {
   const z = (U.fps || [])[Number(e.target.value)]; $("fp-del").disabled = !z; if (!z) return;
-  for (const k of FP_STR) F[k] = z.f[k] || "";
-  for (const k of FP_SET){ F[k].clear(); for (const v of z.f[k]) F[k].add(v); }
-  $("q").value = F.q; $("qa").value = F.qa;
-  for (const [id, k] of [["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"]]) $(id).value = F[k];
-  sortKey = z.sk; sortDir = z.sd; savePrefs(); limit = 400; buildFilters(); render();
-  toast(`「${z.name}」の条件にしました`);
+  applyFp(Number(e.target.value));
 };
 $("fp-save").onclick = () => { $("fp-box").hidden = false; $("fp-name").value = ""; $("fp-name").focus(); };
 $("fp-cancel").onclick = () => { $("fp-box").hidden = true; };
@@ -3454,6 +3562,358 @@ let tt; function toast(msg, btn, fn){
   t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, btn ? 6000 : 2600);
 }
 
+/* ===================== 探す・比べる ===================== */
+// あいまい検索用：kn（カタカナ→ひらがな等）に加えて、濁点・半濁点・小さい文字・長音を無視する
+const FZ_SMALL = "ぁぃぅぇぉっゃゅょゎゕゖ", FZ_BIG = "あいうえおつやゆよわかけ";
+function fz(s){ return kn(s).normalize("NFD").replace(/[゙゚]/g, "").normalize("NFC").replace(/[ぁぃぅぇぉっゃゅょゎゕゖ]/g, ch => FZ_BIG[FZ_SMALL.indexOf(ch)]).replace(/[ー〜~\-－‐]/g, ""); }
+// 漢字で書かれている効果の言葉を、ひらがなで打っても探せるようにする
+const FZ_READ = {"さいこうどう":"再行動","こうどうかいすう":"行動回数","けいげん":"軽減","ひだめーじ":"被ダメージ","ひだめ":"被ダメ","むこうか":"無効化","ぼうへき":"防壁","ちょうはつ":"挑発","かいふく":"回復","れんげき":"連撃","ついげき":"追撃","はんげき":"反撃","げいげき":"迎撃","かいひ":"回避","とくしゅかいひ":"特殊回避","きゅうしゅう":"吸収","こうげきりょく":"攻撃力","ぼうぎょりょく":"防御力","はつどうりつ":"発動率","すきるはつどうりつ":"スキル発動率","めいちゅう":"命中","めいちゅうりつ":"命中率","ほご":"保護","じゃくてん":"弱点","いどうりょく":"移動力","ていか":"低下","じょうしょう":"上昇","ぞくせいついか":"属性追加","よだめーじ":"与ダメージ","ぞうか":"増加","げんしょう":"減少","ぜんたい":"全体","たんたい":"単体","かんつう":"貫通"};
+function fzWords(q){ return String(q ?? "").normalize("NFKC").split(/\s+/).slice(0, 8).map(w => { const k = kn(w), r = FZ_READ[k]; return {raw: w, k, f: fz(w), alt: r ? kn(r) : "", altRaw: r || ""}; }).filter(w => w.k); }
+function fzHas(w, k, f){ return k.includes(w.k) || f.includes(w.f) || (w.alt && k.includes(w.alt)); }
+// 略して打った文字が名前の中に順番どおり出てくるか（例：「あさくり」→「アサガオ(クリスマス)」）。詰まっているほど 1 に近い
+function fzSubseq(q, t){
+  let i = 0, first = -1, last = -1;
+  for (let j = 0; j < t.length && i < q.length; j++) if (t[j] === q[i]){ if (first < 0) first = j; last = j; i++; }
+  return i < q.length ? 0 : q.length / (last - first + 1);
+}
+// 0 なら当たらない。前方一致 > 部分一致 > 表記ゆれ一致 > 略称（名前だけ）
+function fzScore(words, k, f, allowSub){
+  let s = 0;
+  for (const w of words){
+    let x = 0;
+    if (k.startsWith(w.k)) x = 4; else if (k.includes(w.k)) x = 3; else if (f.includes(w.f) || (w.alt && k.includes(w.alt))) x = 2;
+    else if (allowSub && w.f.length >= 2 && f[0] === w.f[0]){ const r = fzSubseq(w.f, f); if (r >= 0.3) x = 0.5 + r; }
+    if (!x) return 0; s += x;
+  }
+  return s;
+}
+// 入力した語を原文の中で強調する（ひらがな・カタカナどちらで打っても当てる）
+function fzHl(text, words){
+  const s = String(text ?? "");
+  const alts = new Set();
+  for (const w of words){
+    const r = w.raw.normalize("NFKC"); if (!r) continue;
+    alts.add(r); if (w.altRaw) alts.add(w.altRaw);
+    alts.add(r.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60)));
+    alts.add(r.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)));
+  }
+  const list = [...alts].filter(Boolean).sort((a, b) => b.length - a.length).slice(0, 24);
+  if (!list.length) return esc(s);
+  const re = new RegExp(list.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
+  const src = s.normalize("NFKC");
+  let out = "", last = 0, m;
+  while ((m = re.exec(src)) && m[0]){ out += esc(src.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`; last = m.index + m[0].length; }
+  return out + esc(src.slice(last));
+}
+
+/* --- アビリティ逆引き（効果の種類からキャラを探す） --- */
+const EF_SYN = {
+  atk: ["攻撃アップ", "攻撃バフ", "攻バフ"], dmg: ["与ダメ", "ダメージアップ"], skdmg: ["スキルダメ"], boss: ["ボス"], weak: ["弱点"],
+  crit: ["クリ率", "クリティカル", "会心"], critdmg: ["クリダメ"], skrate: ["発動率", "スキル率"], react: ["再行動", "行動回数", "2回行動", "行動回数+"],
+  multi: ["連撃"], chase: ["追撃"], counter: ["反撃"], intercept: ["迎撃"], sd: ["ソーラードライブ", "sd"], gauge: ["ゲージ"],
+  def: ["防御アップ", "防御バフ"], dmgcut: ["被ダメ軽減", "ダメージ軽減", "被ダメ", "ダメージカット", "ダメカ"], nullify: ["無効", "無効化"], guts: ["ガッツ", "食いしばり"],
+  hpguard: ["保護", "hp保護"], evade: ["回避"], spevade: ["特殊回避"], taunt: ["挑発", "タゲ"], heal: ["回復", "ヒール"], drain: ["吸収"], hpkeep: ["維持"],
+  e_def: ["防御ダウン", "防御デバフ", "防デバ"], e_dmg: ["被ダメアップ", "被ダメ上昇", "デバフ"], e_atk: ["攻撃ダウン", "攻撃デバフ"], e_skrate: ["発動率ダウン"],
+  e_hit: ["命中ダウン"], e_act: ["行動回数減少", "行動阻害"], e_crit: ["クリ率ダウン"], barrier: ["防壁", "バリア"], attr: ["属性追加"], move: ["移動力"],
+  hit: ["命中"], hpboost: ["hpブースト"], healrecv: ["被回復"],
+};
+const EF_SCOPE = {"": "だれでも", party: "味方（複数）", self: "自身", enemy: "敵"};
+function efScopeLabel(e){ return e.scope === "self" ? "自身" : e.scope === "party" ? (e.n ? e.n + "人" : "味方") : e.scope === "enemy" ? "敵" : ""; }
+function efText(e){ return efScopeLabel(e) + " " + (e.val != null ? fmtVal(e.val, e.unit) : (e.note || "あり")) + (e.conditional || e.dyn ? "（条件）" : ""); }
+function efList(c, key, scope, noCond){
+  return charEffects(c).filter(e => e.key === key && (!scope || e.scope === scope) && !(noCond && (e.conditional || e.dyn)));
+}
+function efHit(c){
+  if (!F.ef) return null;
+  const sig = F.ef + "|" + F.es + "|" + F.ex;
+  if (c._efs === sig) return c._efv;
+  const l = efList(c, F.ef, F.es, F.ex === "1");
+  let v = null;
+  if (l.length){
+    const best = l.reduce((a, b) => ((b.val ?? 0) * (b.conditional || b.dyn ? 0.5 : 1)) > ((a.val ?? 0) * (a.conditional || a.dyn ? 0.5 : 1)) ? b : a);
+    v = {best, n: l.length, score: (best.val ?? 0) * (best.conditional || best.dyn ? 0.5 : 1) + (best.scope === "party" ? (best.n || 5) / 1000 : 0)};
+  }
+  c._efs = sig; c._efv = v; return v;
+}
+function efTag(c){
+  const h = efHit(c); if (!h) return "";
+  return `<span class="tag ef" title="${esc(h.best.text || "")}">${esc(EFFECTS[F.ef]?.[0] || "")} ${esc(efText(h.best))}${h.n > 1 ? ` ほか${h.n - 1}` : ""}</span>`;
+}
+var EF_COUNT = null;
+function efCounts(){
+  if (EF_COUNT) return EF_COUNT;
+  const cnt = {};
+  for (const c of chars){ const ks = new Set(charEffects(c).map(e => e.key)); for (const k of ks) cnt[k] = (cnt[k] || 0) + 1; }
+  return EF_COUNT = cnt;
+}
+function buildEfFilter(){
+  const cnt = efCounts();
+  const groups = CAT_ORDER.map(cat => {
+    const keys = Object.keys(EFFECTS).filter(k => EFFECTS[k][1] === cat && cnt[k]);
+    return keys.length ? `<optgroup label="${esc(cat)}">${keys.map(k => `<option value="${k}"${F.ef === k ? " selected" : ""}>${esc(EFFECTS[k][0])}（${cnt[k]}）</option>`).join("")}</optgroup>` : "";
+  }).join("");
+  $("f-ef").innerHTML = `<option value="">指定なし</option>` + groups;
+  $("f-es").value = F.es; $("f-ex").checked = F.ex === "1";
+  $("f-es").disabled = $("f-ex").disabled = !F.ef;
+}
+function efMatchQuery(words){
+  if (!words.length) return [];
+  const q = words.map(w => w.alt ? fz(w.altRaw) : w.f).join("");
+  words = words.map(w => w.alt ? {...w, f: fz(w.altRaw)} : w);
+  const cnt = efCounts();
+  return Object.keys(EFFECTS).filter(k => cnt[k]).map(k => {
+    const names = [EFFECTS[k][0], ...(EF_SYN[k] || [])].map(fz);
+    let s = 0;
+    if (words.every(w => names.some(n => n.includes(w.f)))) s = names[0] === q ? 5 : names[0].startsWith(q) ? 4 : 3;
+    else if (names.some(n => n.length >= 2 && q.includes(n))) s = 2;
+    return {k, s};
+  }).filter(x => x.s).sort((a, b) => b.s - a.s || cnt[b.k] - cnt[a.k]).slice(0, 4);
+}
+function showEffectInList(key){
+  F.ef = key; F.es = ""; F.ex = "";
+  sortKey = "ef"; sortDir = -1; savePrefs();
+  setView("list"); setFilterOpen(true); buildEfFilter(); limit = 400; render();
+  $("f-ef").scrollIntoView({block: "nearest"});
+}
+
+/* --- 保存した条件：一覧の上にすぐ押せるボタンとして並べる --- */
+function applyFp(i){
+  const z = (U.fps || [])[i]; if (!z) return;
+  for (const k of FP_STR) F[k] = z.f[k] || "";
+  for (const k of FP_SET){ F[k].clear(); for (const v of z.f[k]) F[k].add(v); }
+  $("q").value = F.q; $("qa").value = F.qa;
+  for (const [id, k] of [["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"]]) $(id).value = F[k];
+  $("fp-sel").value = String(i); $("fp-del").disabled = false;
+  sortKey = z.sk; sortDir = z.sd; savePrefs(); limit = 400; buildFilters(); buildEfFilter(); render();
+  toast(`「${z.name}」の条件にしました`);
+}
+function renderFpChips(){
+  const l = U.fps || [], el = $("fp-chips"); if (!el) return;
+  el.hidden = !l.length;
+  el.innerHTML = l.length ? `<span class="lbl">保存した条件</span>` + l.map((z, i) => `<button class="chip" type="button" data-fp="${i}" aria-pressed="${String(i) === $("fp-sel").value}">${esc(z.name)}</button>`).join("") : "";
+}
+$("fp-chips").onclick = e => { const b = e.target.closest("[data-fp]"); if (b) applyFp(Number(b.dataset.fp)); };
+
+/* --- まとめて探す（キャラ・スキル・アビリティ・メモリーを一度に） --- */
+var GS_IDX = null, GS_ITEMS = [], GS_AT = -1;
+function gsIndex(){
+  if (GS_IDX) return GS_IDX;
+  const cs = [], ls = [], ms = [];
+  for (const c of chars){
+    cs.push({c, k: knName(c), f: fz(c.nm), x: kn([c.sp, c.like, c.k].filter(Boolean).join(" "))});
+    const det = detOf(c); if (!det) continue;
+    for (const s of det.sk || []){ const t = (s.n || "") + "：" + (s.d || ""); ls.push({t: "s", c, txt: t, sub: s.n || "", k: kn(t), f: fz(t)}); }
+    const top = stagesOf(det)[0];
+    if (top) for (const l of top[1]){ if (!l || /^-{3,}/.test(l)) continue; ls.push({t: "a", c, txt: l, sub: top[0], k: kn(l), f: fz(l)}); }
+    if (det.eq) ls.push({t: "e", c, txt: det.eq, sub: "専用装備", k: kn(det.eq), f: fz(det.eq)});
+  }
+  for (const m of MEM){ const ab = (m.abMax.length ? m.abMax : m.ab).join(" / "); ms.push({m, k: kn(m.nm), f: fz(m.nm), ab, abk: kn(ab), abf: fz(ab)}); }
+  return GS_IDX = {cs, ls, ms};
+}
+function gsOpen(q){
+  const d = $("gs");
+  if (!d.open){ if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); }
+  GS_IDX = null;
+  if (q != null) $("gs-q").value = q;
+  $("gs-q").focus(); $("gs-q").select();
+  gsRender();
+}
+function gsClose(){ const d = $("gs"); if (d.open){ if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } }
+function gsRender(){
+  const words = fzWords($("gs-q").value);
+  const out = $("gs-out"); GS_ITEMS = []; GS_AT = -1;
+  if (!words.length){
+    const recent = gsRecent().map(n => chars.find(c => c.n === n)).filter(Boolean);
+    out.innerHTML = `<p class="gs-hint">キャラ・スキル・アビリティ・専用装備・メモリーをまとめて探します。ひらがな・カタカナ、濁点や「ー」の有無、略した打ち方（例：<b>なず</b>、<b>あさくり</b>）でも見つかります。効果の言葉（例：<b>軽減</b>、<b>再行動</b>、<b>防御ダウン</b>）を打つと、その効果を持つキャラを逆引きできます。</p>`
+      + (recent.length ? `<div class="gs-g"><h3>最近開いたキャラ</h3>${recent.map(c => gsItem({act: "c", n: c.n}, `${iconHTML(c)}<span class="gs-m"><b>${esc(c.nm)}</b><small>${esc(c.a)}・${esc(c.r)}・${esc(c.tp || "")}${c.own ? "" : "・未所持"}</small></span>`)).join("")}</div>` : "");
+    return;
+  }
+  const idx = gsIndex(); const html = [];
+  // キャラ
+  const ch = idx.cs.map(x => {
+    let s = fzScore(words, x.k, x.f, true);
+    if (!s && words.every(w => x.x.includes(w.k) || (w.alt && x.x.includes(w.alt)))) s = 0.4;
+    return {x, s};
+  }).filter(r => r.s).sort((a, b) => b.s - a.s || (b.x.c.own ? 1 : 0) - (a.x.c.own ? 1 : 0) || b.x.c.n - a.x.c.n);
+  if (ch.length) html.push(`<div class="gs-g"><h3>キャラ <small>${ch.length}件</small></h3>` + ch.slice(0, 12).map(({x}) => {
+    const c = x.c; return gsItem({act: "c", n: c.n}, `${iconHTML(c)}<span class="gs-m"><b>${fzHl(c.nm, words)}</b><small>${esc(c.a)}・${esc(c.k)}・${esc(c.r)}・${esc(c.tp || "")}${c.own ? "" : "・未所持"}</small></span><span class="gs-r"><button class="ghost sm" type="button" data-gcmp="${c.n}" title="比べるに追加">${CMP.includes(c.n) ? "比べる中" : "比べる＋"}</button></span>`);
+  }).join("") + (ch.length > 12 ? gsItem({act: "q", q: $("gs-q").value}, `<span class="gs-m"><b>名前で絞った一覧を開く（${ch.length}件）</b></span>`) : "") + `</div>`);
+  // 効果で逆引き
+  const efs = efMatchQuery(words);
+  if (efs.length){ const cnt = efCounts(); html.push(`<div class="gs-g"><h3>効果で逆引き</h3>` + efs.map(({k}) => gsItem({act: "ef", k}, `<span class="gs-ic">効</span><span class="gs-m"><b>${esc(EFFECTS[k][0])}</b><small>${esc(EFFECTS[k][1])}系・持っているキャラ ${cnt[k]}体を効果の大きい順に</small></span>`)).join("") + `</div>`); }
+  // スキル・アビリティ・専用装備
+  const lh = idx.ls.filter(x => words.every(w => fzHas(w, x.k, x.f)));
+  for (const [t, label] of [["a", "アビリティ"], ["s", "スキル"], ["e", "専用装備"]]){
+    const l = lh.filter(x => x.t === t); if (!l.length) continue;
+    l.sort((a, b) => (b.c.own ? 1 : 0) - (a.c.own ? 1 : 0) || b.c.n - a.c.n);
+    html.push(`<div class="gs-g"><h3>${label} <small>${new Set(l.map(x => x.c.n)).size}体・${l.length}件</small></h3>` + l.slice(0, 10).map(x =>
+      gsItem({act: "c", n: x.c.n}, `${iconHTML(x.c)}<span class="gs-m"><b>${esc(x.c.nm)}</b><small class="gs-line">${fzHl(x.txt, words)}</small></span>`)).join("")
+      + (l.length > 10 ? gsItem({act: "qa", q: $("gs-q").value}, `<span class="gs-m"><b>スキル・アビリティで絞った一覧を開く</b></span>`) : "") + `</div>`);
+  }
+  // メモリー
+  const mh = idx.ms.map(x => ({x, s: fzScore(words, x.k, x.f, true) * 2 || (words.every(w => fzHas(w, x.abk, x.abf)) ? 1 : 0)})).filter(r => r.s).sort((a, b) => b.s - a.s || b.x.m.id - a.x.m.id);
+  if (mh.length) html.push(`<div class="gs-g"><h3>メモリー <small>${mh.length}件</small></h3>` + mh.slice(0, 8).map(({x}) =>
+    gsItem({act: "m", nm: x.m.nm}, `<span class="gs-ic">憶</span><span class="gs-m"><b>${fzHl(x.m.nm, words)}</b><small class="gs-line">${esc(x.m.r)}${U.mown?.[x.m.id] ? "・所持" : ""}　${fzHl(x.ab, words)}</small></span>`)).join("") + `</div>`);
+  out.innerHTML = html.join("") || `<p class="gs-hint">見つかりませんでした。短くするか、別の言い方で試してください。</p>`;
+}
+function gsItem(a, inner){ GS_ITEMS.push(a); return `<div class="gs-it" role="option" tabindex="-1" data-gi="${GS_ITEMS.length - 1}">${inner}</div>`; }
+function gsGo(a){
+  if (!a) return;
+  gsClose();
+  if (a.act === "c"){ gsRemember(a.n); openSheet(a.n); }
+  else if (a.act === "ef") showEffectInList(a.k);
+  else if (a.act === "q" || a.act === "qa"){
+    setView("list"); const id = a.act; F[id] = id === "qa" ? a.q.trim().toLowerCase() : a.q.trim(); $(id).value = a.q.trim(); limit = 400; render();
+  } else if (a.act === "m"){ setView("mem"); $("mq").value = a.nm; MF.q = a.nm; renderMem(); }
+}
+function gsMove(d){
+  const its = [...$("gs-out").querySelectorAll(".gs-it")]; if (!its.length) return;
+  GS_AT = (GS_AT + d + its.length) % its.length;
+  its.forEach((el, i) => el.classList.toggle("on", i === GS_AT));
+  its[GS_AT].scrollIntoView({block: "nearest"});
+}
+function gsRecent(){ try { const l = JSON.parse(localStorage.getItem("galanthus-recent") || "[]"); return Array.isArray(l) ? l.filter(isNo).slice(0, 8) : []; } catch(e){ return []; } }
+function gsRemember(n){ try { localStorage.setItem("galanthus-recent", JSON.stringify([n, ...gsRecent().filter(x => x !== n)].slice(0, 8))); } catch(e){} }
+let gst; $("gs-q").addEventListener("input", () => { clearTimeout(gst); gst = setTimeout(gsRender, 80); });
+$("gs-q").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown"){ e.preventDefault(); gsMove(1); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); gsMove(-1); }
+  else if (e.key === "Enter"){ e.preventDefault(); gsGo(GS_ITEMS[GS_AT >= 0 ? GS_AT : 0]); }
+});
+$("gs-out").addEventListener("click", e => {
+  const cb = e.target.closest("[data-gcmp]");
+  if (cb){ e.stopPropagation(); cmpToggle(Number(cb.dataset.gcmp)); cb.textContent = CMP.includes(Number(cb.dataset.gcmp)) ? "比べる中" : "比べる＋"; return; }
+  const it = e.target.closest(".gs-it"); if (it) gsGo(GS_ITEMS[Number(it.dataset.gi)]);
+});
+$("gs-x").onclick = gsClose;
+$("gs").addEventListener("click", e => { if (e.target === $("gs")) gsClose(); });
+$("btn-gs").onclick = () => gsOpen();
+
+/* --- キャラを並べて比べる（2〜3体） --- */
+var CMP_MAX = 3;
+var CMP = [];
+try { const l = JSON.parse(localStorage.getItem("galanthus-cmp") || "[]"); if (Array.isArray(l)) CMP = l.filter(isNo).slice(0, CMP_MAX); } catch(e){}
+var CMP_DIFF = false;
+function cmpSave(){ try { localStorage.setItem("galanthus-cmp", JSON.stringify(CMP)); } catch(e){} renderCmpBar(); }
+function cmpToggle(n, quiet){
+  const c = chars.find(x => x.n === n); if (!c) return;
+  if (CMP.includes(n)) CMP = CMP.filter(x => x !== n);
+  else { if (CMP.length >= CMP_MAX){ toast(`比べられるのは${CMP_MAX}体までです。下の欄から外してください`); return; } CMP.push(n); }
+  cmpSave();
+  if (!quiet) toast(CMP.includes(n) ? `${c.nm}を比べるに入れました（${CMP.length}/${CMP_MAX}）` : `${c.nm}を比べるから外しました`, CMP.length >= 2 ? "比べる" : null, CMP.length >= 2 ? openCmp : null);
+}
+function renderCmpBar(){
+  const bar = $("cmpbar"); const list = CMP.map(n => chars.find(c => c.n === n)).filter(Boolean);
+  bar.hidden = !list.length; document.body.classList.toggle("has-cmp", !!list.length);
+  if (!list.length){ bar.innerHTML = ""; return; }
+  bar.innerHTML = `<span class="lbl">比べる</span>` + list.map(c => `<span class="cb-it">${esc(c.nm)}<button type="button" data-cx="${c.n}" aria-label="${esc(c.nm)}を外す">×</button></span>`).join("")
+    + `<button class="primary" type="button" id="cb-go"${list.length < 2 ? " disabled title=\"2体以上で比べられます\"" : ""}>比べる</button><button class="ghost" type="button" id="cb-clr">空にする</button>`;
+}
+$("cmpbar").onclick = e => {
+  const x = e.target.closest("[data-cx]"); if (x){ CMP = CMP.filter(n => n !== Number(x.dataset.cx)); cmpSave(); if ($("cmp").open) renderCmp(); return; }
+  if (e.target.id === "cb-go") openCmp();
+  if (e.target.id === "cb-clr"){ CMP = []; cmpSave(); }
+};
+function openCmp(){
+  const d = $("cmp");
+  if (!d.open){ if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); }
+  renderCmp();
+}
+function closeCmp(){ const d = $("cmp"); if (d.open){ if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } }
+function cmpEffMap(c){
+  const m = {};
+  for (const e of charEffects(c)) (m[e.key] ||= []).push(e);
+  return m;
+}
+// 比べるための数値：常時はそのまま、条件付きは半分。倍率は最大値
+function cmpEffScore(l){
+  if (!l || !l.length) return null;
+  const units = {}; for (const e of l) if (e.unit) units[e.unit] = (units[e.unit] || 0) + 1;
+  const u = Object.keys(units).sort((a, b) => units[b] - units[a])[0] || "";
+  const same = l.filter(e => (e.unit || "") === u && e.val != null);
+  if (!same.length) return 0;
+  if (u === "倍") return Math.max(...same.map(e => e.val));
+  return same.reduce((s, e) => s + e.val * (e.conditional || e.dyn ? 0.5 : 1), 0);
+}
+function renderCmp(){
+  const list = CMP.map(n => chars.find(c => c.n === n)).filter(Boolean);
+  const box = $("cmp-body");
+  $("cmp-diff").checked = CMP_DIFF;
+  if (list.length < 2){
+    box.innerHTML = `<p class="gs-hint">比べるキャラが${list.length ? "あと1体" : "まだ"}足りません。下の欄で名前を探して追加するか、一覧の「まとめて選ぶ」、キャラの詳細の「比べるに入れる」から追加できます。</p>` + cmpAddHTML(list);
+    return;
+  }
+  const n = list.length;
+  const head = `<tr><th class="cl"></th>${list.map(c => `<th><div class="cmp-hd">${iconHTML(c)}<div><button class="linkbtn cmp-nm" type="button" data-co="${c.n}">${esc(c.nm)}</button><small>No.${esc(c.n)}${c.own ? "" : "・未所持"}</small></div><button class="x" type="button" data-cr="${c.n}" aria-label="${esc(c.nm)}を外す">×</button></div></th>`).join("")}</tr>`;
+  const rows = [];
+  const sec = t => rows.push(`<tr class="cmp-sec"><th colspan="${n + 1}">${t}</th></tr>`);
+  const row = (label, cells, same, extra = "") => { if (CMP_DIFF && same) return; rows.push(`<tr class="${same ? "same" : "diff"}${extra}"><th class="cl">${label}</th>${cells.join("")}</tr>`); };
+  // プロフィール
+  sec("プロフィール");
+  for (const [k, l, f] of [["a", "属性", c => `<span class="attr ${esc(c.a)}">${esc(c.a)}</span>`], ["k", "国", c => esc(c.k)], ["r", "★", c => esc(c.r)], ["tp", "タイプ", c => esc(c.tp || "—")], ["y", "実装", c => esc(c.y || "—")], ["src", "入手", c => esc(c.src || "—")]]){
+    const vals = list.map(c => String(c[k] ?? "")); const same = vals.every(v => v === vals[0]);
+    row(l, list.map(c => `<td>${f(c)}</td>`), same);
+  }
+  // ステータス
+  sec("ステータス（多い方を色付け）");
+  for (const [k, l] of STATS){
+    const vals = list.map(c => typeof c[k] === "number" ? c[k] : null); const mx = Math.max(...vals.filter(v => v != null));
+    const same = vals.every(v => v === vals[0]);
+    row(l, list.map((c, i) => { const v = vals[i], m = mOf(c, k); const best = !same && v === mx;
+      return `<td class="num${best ? " best" : ""}">${esc(v ?? "—")}<span class="g ${m.grade}">${m.grade}</span>${!same && v != null && v !== mx ? `<small class="dv">−${esc(mx - v)}</small>` : ""}</td>`; }), same);
+  }
+  // スキル
+  sec("戦闘スキル");
+  const sks = list.map(c => (detOf(c)?.sk || []).filter(s => s && (s.n || s.d)));
+  const skTxt = sks.map(l => l.map(s => kn(s.n + s.d)).join("|"));
+  row("スキル", sks.map(l => `<td>${l.length ? l.map(s => `<div class="cmp-sk">${s.l ? `<span class="tag">${esc(s.l)}</span> ` : ""}<b>${esc(s.n)}</b> <small class="muted">${esc(lv5(s.r))}</small><div>${esc(s.d)}</div></div>`).join("") : `<span class="muted">—</span>`}</td>`), skTxt.every(t => t === skTxt[0]));
+  // 効果の要約
+  sec("アビリティの効果（同じ種類どうしで多い方を色付け・条件付きは半分として比較）");
+  const maps = list.map(cmpEffMap);
+  const keys = Object.keys(EFFECTS).filter(k => maps.some(m => m[k]));
+  keys.sort((a, b) => CAT_ORDER.indexOf(EFFECTS[a][1]) - CAT_ORDER.indexOf(EFFECTS[b][1]));
+  if (!keys.length) rows.push(`<tr><td colspan="${n + 1}" class="muted">読み取れる効果がありません。</td></tr>`);
+  for (const k of keys){
+    const scores = maps.map(m => cmpEffScore(m[k])); const valid = scores.filter(v => v != null); const mx = Math.max(...valid);
+    const texts = maps.map(m => (m[k] || []).map(efText).join(" / "));
+    const same = texts.every(t => t === texts[0]);
+    row(`${esc(EFFECTS[k][0])}<small>${esc(EFFECTS[k][1])}</small>`, maps.map((m, i) => {
+      const l = m[k]; if (!l) return `<td class="none">—</td>`;
+      const best = !same && scores[i] === mx && valid.length > 0 && (valid.length > 1 || n > 1);
+      return `<td class="${best ? "best" : ""}">${l.map(e => `<div title="${esc(e.text || "")}">${esc(efText(e))}</div>`).join("")}</td>`;
+    }), same);
+  }
+  // アビリティ全文
+  sec("アビリティ全文（全員に共通する行は薄く表示）");
+  const abl = list.map(c => { const top = stagesOf(detOf(c))[0]; return top ? {st: top[0], l: top[1]} : null; });
+  const sets = abl.map(a => new Set(a ? a.l.map(kn) : []));
+  const common = l => sets.every(s => s.has(kn(l)));
+  rows.push(`<tr class="diff"><th class="cl">アビリティ</th>${abl.map(a => `<td>${a ? `<small class="muted">${esc(a.st)}</small><ul class="cmp-ab">${a.l.filter(l => !(CMP_DIFF && common(l))).map(l => `<li class="${common(l) ? "co" : "un"}">${esc(l)}</li>`).join("")}</ul>` : `<span class="muted">未登録</span>`}</td>`).join("")}</tr>`);
+  const eqs = list.map(c => detOf(c)?.eq || "");
+  if (eqs.some(Boolean)) row("専用装備", eqs.map(t => `<td>${t ? esc(t) : `<span class="muted">—</span>`}</td>`), eqs.every(t => t === eqs[0]));
+  box.innerHTML = `<div class="cmp-scroll"><table class="cmpt cols${n}"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table></div>` + (n < CMP_MAX ? cmpAddHTML(list) : "");
+}
+function cmpAddHTML(list){
+  return `<div class="cmp-add"><label class="sel">キャラを追加 <input type="search" id="cmp-q" placeholder="名前（ひらがなや略称でも可）" autocomplete="off"></label><div class="cmp-res" id="cmp-res"></div></div>`;
+}
+function cmpAddSearch(){
+  const words = fzWords($("cmp-q").value); const el = $("cmp-res"); if (!el) return;
+  if (!words.length){ el.innerHTML = ""; return; }
+  const hits = chars.filter(c => !CMP.includes(c.n)).map(c => ({c, s: fzScore(words, knName(c), fz(c.nm), true)})).filter(r => r.s).sort((a, b) => b.s - a.s || b.c.n - a.c.n).slice(0, 8);
+  el.innerHTML = hits.length ? hits.map(({c}) => `<button class="chip" type="button" data-ca="${c.n}">${esc(c.nm)}</button>`).join("") : `<span class="muted">見つかりません</span>`;
+}
+$("cmp").addEventListener("input", e => { if (e.target.id === "cmp-q") cmpAddSearch(); });
+$("cmp").addEventListener("click", e => {
+  if (e.target === $("cmp")){ closeCmp(); return; }
+  const a = e.target.closest("[data-ca]"); if (a){ cmpToggle(Number(a.dataset.ca), true); renderCmp(); const q = $("cmp-q"); if (q) q.focus(); return; }
+  const r = e.target.closest("[data-cr]"); if (r){ CMP = CMP.filter(n => n !== Number(r.dataset.cr)); cmpSave(); renderCmp(); return; }
+  const o = e.target.closest("[data-co]"); if (o){ closeCmp(); gsRemember(Number(o.dataset.co)); openSheet(Number(o.dataset.co)); }
+});
+$("cmp-diff").onchange = e => { CMP_DIFF = e.target.checked; renderCmp(); };
+$("cmp-x").onclick = closeCmp;
+$("cmp-clr").onclick = () => { CMP = []; cmpSave(); renderCmp(); };
+renderCmpBar();
+
 /* ---------- CSV ---------- */
 function downloadBlob(filename, blob){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
@@ -3473,6 +3933,7 @@ document.querySelectorAll(".seg.vmode button").forEach(x=>x.setAttribute("aria-p
 const origRebuild = rebuild;
 function onData(){
   if (typeof renderFps === "function") renderFps();
+  EF_COUNT = null; GS_IDX = null;
   origRebuild();
   if (!chars.length){
     $("status").innerHTML = `<h2>まだキャラが登録されていません</h2><div>「追加」タブから1体ずつ、またはスプレッドシートの行を貼り付けて登録できます。</div>`;
@@ -3481,6 +3942,8 @@ function onData(){
   if (view==="add" && !$("addfields").children.length) setupAdd();
   if (openNo !== null && !chars.some(c=>c.n===openNo)) closeSheet();
   else if (openNo !== null && refreshSheet){ refreshSheet = false; openSheet(openNo); }
+  if (chars.length && $("f-ef")) buildEfFilter();
+  if (typeof renderCmpBar === "function") renderCmpBar();
 }
 /* ---------- バックアップ ---------- */
 function blobToDataURL(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(b); }); }

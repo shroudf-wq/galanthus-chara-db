@@ -1,7 +1,7 @@
 {
   "name": "galanthus-chara-db",
   "productName": "Galanthus",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "キャラのステータス・スキル・所持状況を管理するアプリ",
   "main": "main.js",
   "author": "shroudf-wq",
