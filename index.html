@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yHs65hapO0ez5JtYTAozx+3WbM52g7ZWuUVq9j1W0DI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4XFKrxPSsoSi805R7Qqvy1w+fjzQGyqZRUQOTFaVfQ0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -711,6 +711,7 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
     <div class="home-kpi" id="home-kpi"></div>
     <div class="home-grid">
       <div class="panel"><div class="hp-h"><h2>新着キャラ</h2><button class="ghost" type="button" id="home-new-go">一覧で見る</button></div><ul class="hl" id="home-new"></ul></div>
+      <div class="panel"><div class="hp-h"><h2 id="home-bf-h">誕生花のキャラ</h2><button class="ghost" type="button" id="home-bf-go">今日の誕生花を一覧で</button></div><ul class="hl" id="home-bf"></ul><p class="note" style="margin:6px 0 0;font-size:11.5px;color:var(--faint)">誕生花の日付は出典によって違います（Wikipedia「誕生花」の一覧を使っています）</p></div>
       <div class="panel"><div class="hp-h"><h2>出撃セット</h2><button class="ghost" type="button" id="home-sets-go">編成を開く</button></div><ul class="hl" id="home-sets"></ul></div>
       <div class="panel span2"><div class="hp-h"><h2>未所持の限定キャラ（期間限定・有償限定、コラボを除く・新しい順）</h2><button class="ghost" type="button" id="home-lim-go">一覧で見る</button></div><ul class="hl cols" id="home-lim"></ul></div>
     </div>
@@ -723,7 +724,7 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
       </div>
       <div class="toolbar">
         <div class="trow">
-          <div class="search"><input id="q" type="search" placeholder="名前で検索（例：リコ、夏の思い出）" autocomplete="off"></div>
+          <div class="search"><input id="q" type="search" placeholder="名前・品種で検索（例：リコ、夏の思い出、バラ科）" autocomplete="off"></div>
           <div class="search"><input id="qa" type="search" placeholder="スキル・アビリティで検索（例：再行動、スキル発動率）" autocomplete="off"></div>
           <div class="seg lmode" role="group" aria-label="一覧の形" id="lmode"><button type="button" data-lm="table" aria-pressed="true">表</button><button type="button" data-lm="grid" aria-pressed="false">図鑑</button></div>
           <div class="seg vmode" role="group" aria-label="表示">
@@ -753,6 +754,7 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
           <label class="sel">評価S以上 <select id="f-grade"><option value="">指定なし</option><option value="hp">HP</option><option value="at">攻撃力</option><option value="df">防御力</option><option value="mv">移動力</option><option value="tot">総合力</option></select></label>
           <label class="sel">育成 <select id="f-grow"><option value="">すべて</option><option value="b">開花済み</option><option value="nb">未開花</option><option value="s">昇華済み</option><option value="e">専用装備★6（錬成できる）</option><option value="m">メモあり</option></select></label>
           <label class="sel">コラボ <select id="f-cb"><option value="">すべて</option><option value="no">コラボを除く</option><option value="キャラ">コラボキャラのみ</option><option value="衣装">コラボ衣装の花騎士のみ</option><option value="any">コラボすべて</option></select></label>
+          <label class="sel">誕生花 <select id="f-bf"><option value="">すべて</option><option value="any">わかるキャラ</option><option value="today">今日</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></label>
           <label class="sel">新着 <select id="f-nw"><option value="">すべて</option><option value="1">NEWのみ</option></select></label>
         </div>
         <div class="trow ef-row">
@@ -1050,7 +1052,7 @@ let chars = [];            // merged list
 let calc = {};             // stat -> sorted ascending values
 let view = "home", mode = "val", limit = 400;
 let sortKey = "n", sortDir = 1;
-const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"", ef:"", es:"", ex:"" };
+const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"", ef:"", es:"", ex:"", bf:"" };
 let NEWSET = new Set(), lastRows = [], selMode = false; const SEL = new Set();
 
 /* ---------- storage of UI prefs (per viewer, optional) ---------- */
@@ -1212,13 +1214,13 @@ function sanitizeNotes(x){
   }
   return o;
 }
-const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb","ef","es","ex"], FP_SET = ["attr","nat","rar","tp"];
+const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf"], FP_SET = ["attr","nat","rar","tp"];
 function sanitizeFps(x){
   if (!Array.isArray(x)) return [];
   return x.slice(0, 30).filter(z => z && typeof z === "object" && z.f && typeof z.f === "object").map(z => {
     const f = {}; for (const k of FP_STR) f[k] = vStr(z.f[k], 60); for (const k of FP_SET) f[k] = Array.isArray(z.f[k]) ? z.f[k].slice(0, 30).map(v => vStr(v, 30)).filter(Boolean) : [];
     const sk = COLS.some(c => c.k === z.sk) || z.sk === "ef" ? z.sk : "n";
-    if (!Object.prototype.hasOwnProperty.call(EFFECTS, f.ef)) f.ef = ""; if (!["", "party", "self", "enemy"].includes(f.es)) f.es = ""; if (f.ex !== "1") f.ex = "";
+    if (!Object.prototype.hasOwnProperty.call(EFFECTS, f.ef)) f.ef = ""; if (!["", "party", "self", "enemy"].includes(f.es)) f.es = ""; if (f.ex !== "1") f.ex = ""; if (!/^(|any|today|[1-9]|1[0-2])$/.test(f.bf)) f.bf = "";
     return {name: vStr(z.name, 30) || "条件", f, sk, sd: z.sd === -1 ? -1 : 1};
   });
 }
@@ -1415,7 +1417,7 @@ function buildFilters(){
   fillSelect($("f-like"), uniq(LIKES_BASE,"like"), F.like);
 }
 function matches(c){
-  if (F.q){ const nm = knName(c); if (!knWords(F.q).every(w => nm.includes(w))) return false; }
+  if (F.q){ const nm = knName(c), sp = c._ksp !== undefined ? c._ksp : (c._ksp = kn(c.sp || "")); if (!knWords(F.q).every(w => nm.includes(w) || sp.includes(w))) return false; }
   if (F.attr.size && !F.attr.has(c.a)) return false;
   if (F.nat.size && !F.nat.has(c.k)) return false;
   if (F.rar.size && !F.rar.has(c.r)) return false;
@@ -1433,6 +1435,7 @@ function matches(c){
   if (F.nw && !NEWSET.has(c.n)) return false;
   if (F.cb){ const cb = c.cb || ""; if (F.cb === "no" ? cb : F.cb === "any" ? !cb : cb !== F.cb) return false; }
   if (F.ef && !efHit(c)) return false;
+  if (F.bf){ const l = bfOf(c); if (!l.length) return false; if (F.bf === "today"){ const t = bfToday(); if (!l.some(x => x.d === t)) return false; } else if (F.bf !== "any" && !l.some(x => x.d.split("/")[0] === F.bf)) return false; }
   return true;
 }
 
@@ -1543,7 +1546,7 @@ $("selbar").onclick = async e => {
 };
 function activeFilterCount(){
   let n = F.attr.size + F.nat.size + F.rar.size + F.tp.size;
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef"]) if (F[k]) n++;
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","bf"]) if (F[k]) n++;
   return n;
 }
 function updateFilterBadge(){ const n = activeFilterCount(); $("fcount").hidden = !n; $("fcount").textContent = n; }
@@ -1610,6 +1613,7 @@ function renderHome(){
     const st = z.st != null ? STAGES.find(x => x.id === z.st) : null;
     return `<li data-set="${i}"><span class="t"><b>${esc(z.name)}</b><small>${n}パーティ${st ? "・" + esc(st.nm) : ""}</small></span></li>`;
   }).join("") || `<li class="muted">出撃セットはまだありません。「編成」タブで作れます。</li>`;
+  renderHomeBf();
 }
 $("home-new").onclick = $("home-lim").onclick = e => { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); };
 $("home-sets").onclick = e => { const li = e.target.closest("li[data-set]"); if (!li) return; setIdx = Number(li.dataset.set) || 0; try { localStorage.setItem("galanthus-set", setIdx); } catch(err){} setView("team"); };
@@ -3009,7 +3013,7 @@ function lv5(r){
 }
 function detailHTML(c){
   const det = detOf(c);
-  const prof = [["タイプ",c.tp],["品種",c.sp],["花言葉",det?.fl],["入手",c.srcD || c.src]].filter(([,v])=>v);
+  const prof = [["タイプ",c.tp],["品種",c.sp],["花言葉",det?.fl],["誕生花",bfText(c)],["入手",c.srcD || c.src]].filter(([,v])=>v);
   let h = prof.length ? `<div class="blk"><dl class="kv">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>` : "";
   if (!det) return h + `<p class="note">スキル・アビリティはまだ登録されていません。</p>`;
   if (det.sk && det.sk.length) h += `<div class="blk"><h3>戦闘スキル</h3>${det.sk.map(s=>`<div class="skill" style="margin-bottom:6px"><span class="rate">${esc(lv5(s.r))}</span>${s.l?`<span class="tag">${esc(s.l)}</span> `:""}<b>${hl(s.n)}</b><div>${hl(s.d)}</div></div>`).join("")}</div>`;
@@ -3495,14 +3499,15 @@ let qat; $("qa").addEventListener("input", e => { clearTimeout(qat); qat = setTi
 $("f-ef").onchange = e => { F.ef = e.target.value; if (F.ef && sortKey !== "ef"){ sortKey = "ef"; sortDir = -1; savePrefs(); } if (!F.ef && sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); } buildEfFilter(); limit = 400; render(); };
 $("f-es").onchange = e => { F.es = e.target.value; limit = 400; render(); };
 $("f-ex").onchange = e => { F.ex = e.target.checked ? "1" : ""; limit = 400; render(); };
-for (const [id,key] of [["f-year","year"],["f-src","src"],["f-like","like"],["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"]])
+for (const [id,key] of [["f-year","year"],["f-src","src"],["f-like","like"],["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"],["f-bf","bf"]])
   $(id).addEventListener("change", e => { F[key] = e.target.value; limit=400; render(); });
 document.querySelectorAll(".seg.vmode button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; document.querySelectorAll(".seg.vmode button").forEach(x=>x.setAttribute("aria-pressed", x===b)); savePrefs(); render();
 });
 $("reset").onclick = () => {
   F.q=""; $("q").value=""; F.qa=""; $("qa").value=""; F.attr.clear(); F.nat.clear(); F.rar.clear(); F.tp.clear();
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","es","ex"]) F[k]="";
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf"]) F[k]="";
+  $("f-bf").value = "";
   if (sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); }
   buildEfFilter();
   ["f-own","f-made","f-grade","f-grow","f-nw","f-cb"].forEach(id=>$(id).value="");
@@ -3561,6 +3566,59 @@ let tt; function toast(msg, btn, fn){
   if (btn && fn){ const b = document.createElement("button"); b.type = "button"; b.textContent = btn; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
   t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, btn ? 6000 : 2600);
 }
+
+/* ===================== 誕生花 ===================== */
+// 出典：Wikipedia「誕生花」の日付一覧（全国花育活動推進協議会ほかを出典とする）。日付と花の結びつきは出典によって違う
+const BF_DAYS = {"1/1":"フクジュソウ・マツ・ツバキ(白)・スノードロップ","1/2":"ロウバイ・ツバキ(赤)・スイセン(黄)","1/3":"マツ・スイセン(白)・サフラン","1/4":"デージー(白)・ヒヤシンス(白)・スイセン(白)","1/5":"クロッカス・ミスミソウ","1/6":"スミレ(ピンク)・スミレ(白)・カンガルーポー","1/7":"ヒヤシンス(赤)・エゾスズシロ・チューリップ(白)","1/8":"モクレン・マンサク・スミレ(紫)","1/9":"ヒトリシズカ・スミレ(黄)","1/10":"レンギョウ・フリージア・ツゲ","1/11":"ミスミソウ・カーネーション(ピンク)・ニオイヒバ","1/12":"キンセンカ(黄)・フクジュソウ・ニワナズナ","1/13":"スイセン(白)・ラッパスイセン","1/14":"サフラン・シクラメン・シンビジウム","1/15":"スミレ(白)・ハリエニシダ","1/16":"ジンチョウゲ・キンギョソウ・ヒヤシンス(黄)","1/17":"シンビジウム・スイバ","1/18":"サンシュユ・プリムラ・パフィオペディルム","1/19":"スイセン(黄)・コンロンカ・マツ","1/20":"スハマソウ・ラナンキュラス","1/21":"ユキヤナギ・ローズマリー・キヅタ","1/22":"アネモネ・キャラウェイ","1/23":"ネコヤナギ・スノーフレーク・ガマ","1/24":"ハナキリン・サフラン","1/25":"ツバキ(白)・ハコベ・ミミナグサ","1/26":"ヒヤシンス(白)・アマリリス・オジギソウ","1/27":"デージー(紫)・ホルトソウ・ナナカマド","1/28":"ネモフィラ・ハツユキソウ・黒ポプラ","1/29":"コブシ・ラナンキュラス","1/30":"ムスカリ・キンリュウカ","1/31":"マンサク・チューリップ(赤)・クロッカス・サフラン(黄)","2/1":"マーガレット・ウメ・サクラソウ","2/2":"フリージア(白)・スノードロップ・ボケ","2/3":"ツバキ(赤)・セツブンソウ・タネツケバナ","2/4":"ボケ・ヒトリシズカ・サクラソウ(赤)","2/5":"サクラソウ・オキナグサ・シダ","2/6":"スミレ(黄)・ハマベンケイソウ・イワレンゲ","2/7":"ウメ・ヒヤシンス(青)・ワスレナグサ","2/8":"ストック(ピンク)・ユキノシタ","2/9":"ゼンマイ・ギンバイカ","2/10":"エリカ・ジンチョウゲ","2/11":"カルミア・ガーベラ","2/12":"プリムラマラコイデス・レンギョウ・キツネノマゴ","2/13":"イワレンゲ・エーデルワイス","2/14":"フリージア(黄)・アカシア(黄)","2/15":"ジャスティシア・ミツマタ・スギノハ","2/16":"ラッパスイセン・セントポーリア・ゲッケイジュ","2/17":"スノーフレーク・ボケ","2/18":"キンギョソウ・キンポウゲ","2/19":"プリムラ・ポリアンサ・モクレン・オーク","2/20":"ストック(紫)・カルミア","2/21":"スミレ(紫)・ミツマタ・ネモフィラ","2/22":"フリージア(赤)・カンシロギク・ローダンセ・ムクゲ","2/23":"ヒロスムポピー・オウバイ・コブシ・アンズ・ジンチョウゲ","2/24":"アマリリス・オウレン・サクラソウ・ツルニチニチソウ","2/25":"ラナンキュラス・カンヒザクラ・ユッカ","2/26":"ローダンセ・アドニス・フクジュソウ","2/27":"ワビスケ(ピンク)・クロッカス・マドンナリリー","2/28":"ゲッケイジュ・ヘリクリサム","2/29":"シュンラン・ワスレナグサ・ハマカンザシ","3/1":"プリムラオプコニカ・アイスランドポピー","3/2":"ストック(赤)・キンポウゲ・ヤグルマギク","3/3":"モモ(ピンク)・レンゲソウ","3/4":"アイスランドポピー・ラズベリー","3/5":"モモ(白)・ヤグルマギク","3/6":"チューリップ(赤)・デージー","3/7":"ストック(白)・ニリンソウ・タネツケバナ","3/8":"チューリップ(白)・クリ","3/9":"アザレア(白)・アセビ・カラマツ","3/10":"スプレーカーネーション・ニレ","3/11":"ハナビシソウ・チコリ・キク・ニガナ","3/12":"エニシダ・シラカンバ","3/13":"チューリップ(黄)・カンゾウ","3/14":"キャンディタフト・チューリップ(まだら)・アーモンド","3/15":"スイートピー(白)・レースフラワー・ヘムロック","3/16":"ハナズオウ・スペアミント","3/17":"カルセオラリア・ルピナス","3/18":"アイリス・ハナミズキ・アスパラガス・クチナシ","3/19":"アザレア(ピンク)・ケシ","3/20":"スイートピー(ピンク)・チューリップ(黄・紫)","3/21":"イカリソウ・マダガスカルジャスミン・サクララン","3/22":"アザレア(赤)・チューリップ・ゼニアオイ","3/23":"タンポポ・デルフィニウム・グラジオラス","3/24":"カラマツ・カリフォルニアポピー・ハナビシソウ","3/25":"アルストロメリア・ジャケツイバラ","3/26":"ハナカイドウ・ハナニラ・サクラソウ(白)","3/27":"ゼニアオイ・ジギタリス・カルセオラリア","3/28":"ツゲ・ヤマブキ・エンジュ","3/29":"バイモユリ・タンポポ・ゴボウ","3/30":"サクランボ・アルメリア・エニシダ","3/31":"イチゴ・ルリジサ・ニゲラ","4/1":"ソメイヨシノ・サクラ","4/2":"ミヤコワスレ・クローバー・アネモネ(白)","4/3":"アスター・スイセン(黄)","4/4":"カスミソウ(白)・アネモネ(赤)","4/5":"ワスレナグサ(青)・イチジク","4/6":"キンレンカ・フクジュソウ・アネモネ","4/7":"アカツメクサ・アジアンタム・クロッカス","4/8":"リンゴ・チューリップ(ピンク)","4/9":"ヤマブキ・サクラ・パンジー","4/10":"イチジク・ツルニチニチソウ","4/11":"ヤグルマソウ・ハナシノブ","4/12":"カスミソウ(ピンク)・モモ","4/13":"レンゲソウ・ペルシャギク","4/14":"ウツギ・アサガオ(白)・セイヨウヒルガオ(白)","4/15":"ワスレナグサ(白)・ハクサンチドリ","4/16":"レンゲツツジ・グロリオーサ・チューリップ(斑入リ)","4/17":"カキツバタ・キショウブ","4/18":"スターチス(ピンク)","4/19":"キショウブ","4/20":"シャガ","4/21":"クロタネソウ","4/22":"ギボウシ","4/23":"ニワゼキショウ・カンパニュラ","4/24":"オレンジ・ゼラニウム","4/25":"ハハコグサ・バイモ","4/26":"アズマギク","4/27":"オキナグサ・スイレン(白)","4/28":"ヒメハギ・サクラソウ(赤)","4/29":"スターチス(黄)","4/30":"ナシ・キングサリ","5/1":"エーデルワイス・スズラン","5/2":"フクシア","5/3":"スズラン・タンポポ","5/4":"スターチス(紫)","5/5":"カラー(白)","5/6":"オダマキ","5/7":"ボタン","5/8":"ハナショウブ・スイレン(黄)","5/9":"ミズキ・ヤエザクラ","5/10":"ペチュニア","5/11":"ライラック・リンゴ","5/12":"カンパニュラ・ライラック(白)","5/13":"カーネーション(赤)","5/14":"ペチュニア(ピンク)・オダマキ(紫)","5/15":"カーネーション(ピンク)","5/16":"ノカンゾウ","5/17":"ロベリア・チューリップ(黄)","5/18":"ユリノキ・サクラソウ","5/19":"クルミ","5/20":"ハクサンチドリ・カタバミ","5/21":"ムクゲ","5/22":"アワモリショウマ・フクシア","5/23":"カラー(白)","5/24":"ムギワラギク・ヘリオトロープ","5/25":"ニチニチソウ・パンジー","5/26":"チャ・オリーブ","5/27":"カタバミ・マトリカリア","5/28":"エンレイソウ","5/29":"セキチク","5/30":"シラー・ライラック(紫)","5/31":"フジ","6/1":"チューベローズ・バラ(赤)","6/2":"マツヨイグサ・オダマキ(赤)","6/3":"アジサイ","6/4":"バラ(ピンク)","6/5":"オモダカ・マリーゴールド・ダリア","6/6":"イチハツ","6/7":"バラ(黄)・クチナシ","6/8":"ニセアカシア・ジャスミン","6/9":"ルリハコベ・スイートピー","6/10":"ホタルブクロ・ヒゲナデシコ","6/11":"ヒゲナデシコ","6/12":"スパティフィラム","6/13":"トケイソウ・ジギタリス","6/14":"グラジオラス(ピンク)","6/15":"スイカズラ・カーネーション","6/16":"シャクヤク・チューベローズ","6/17":"フウセンカズラ・シロツメクサ","6/18":"タチアオイ・タイム","6/19":"バラ(赤)・バラ(つぼみ)","6/20":"クリ・トラノオ","6/21":"コデマリ・ツキミソウ","6/22":"シラン・ガマズミ","6/23":"ムラサキツユクサ・ビロードアオイ","6/24":"グラジオラス(紫)・バーベナ","6/25":"ウイキョウ・ヒルガオ(ピンク)","6/26":"ジギタリス・ライラック(白)","6/27":"アガパンサス・トケイソウ","6/28":"エスカロニア・ゼラニウム","6/29":"ジャーマンアイリス","6/30":"スカビオサ","7/1":"クレマチス・ケシ(赤)・マツバギク","7/2":"フロックス・キンギョソウ・クレマチス","7/3":"マツバギク・ケシ(白)","7/4":"カノコユリ・モクレン(紫)","7/5":"ハマナス・ラベンダー","7/6":"ツユクサ・アサガオ・ヒマワリ","7/7":"クチナシ・スグリ","7/8":"フクリンソウ・ハス","7/9":"ボダイジュ","7/10":"トルコギキョウ(ピンク)・ホタルブクロ","7/11":"カノコソウ","7/12":"ノコギリソウ・トルコギキョウ","7/13":"ホテイアオイ・テッポウユリ","7/14":"ユリ(白)・フロックス","7/15":"カワラナデシコ・バラ(ピンク)","7/16":"ジンジャー・ストック","7/17":"ヒルガオ・バラ(白)","7/18":"バーベナ","7/19":"ユリ(黄)・トリカブト","7/20":"フィソステギア","7/21":"ネムノキ","7/22":"ジャノメギク・ナデシコ","7/23":"ブーゲンビリア(ピンク)","7/24":"オオマツヨイグサ・エンレイソウ","7/25":"トリカブト・ニワトコ","7/26":"ハルシャギク・ニガヨモギ・クサノオウ","7/27":"マツバボタン・ゼラニウム・フウロソウ","7/28":"サラサドウダン・ナデシコ","7/29":"ブーゲンビリア(白)・サボテン","7/30":"トルコギキョウ(白)・ボダイジュ・カエンボク","7/31":"ルドベキア","8/1":"オシロイバナ・ミヤコワスレ・ケシ(赤)","8/2":"ハマユウ・オシロイバナ","8/3":"ヒナゲシ","8/4":"オイランソウ","8/5":"サルスベリ・エリカ","8/6":"アサガオ","8/7":"アンスリウム(赤)・ザクロ","8/8":"コウホネ・アザレア","8/9":"パンパスグラス","8/10":"ルコウソウ","8/11":"ゼラニウム(ピンク)・ゼラニウム(赤)","8/12":"キバナコスモス・キョウチクトウ","8/13":"ベロニカ・キリンソウ","8/14":"センニチコウ","8/15":"エリンギウム・ヒマワリ","8/16":"トリトマ","8/17":"オオケタデ・ユリノキ","8/18":"クコ・タチアオイ(黄)","8/19":"ノウゼンカズラ・スイセンノウ","8/20":"キョウチクトウ・フリージア","8/21":"サボテン・キンミズヒキ","8/22":"ヒマワリ・シモツケソウ","8/23":"ワレモコウ・ボダイジュ","8/24":"トロロアオイ","8/25":"ハイビスカス(赤)・アンスリウム","8/26":"ベニバナ","8/27":"ザクロ","8/28":"ゲッカビジン・エリンギウム","8/29":"クローバー・サルスベリ","8/30":"ツキミソウ","8/31":"ハイビスカス(白)","9/1":"キキョウ・トラユリ","9/2":"マリーゴールド(黄)","9/3":"カラジューム・マーガレット","9/4":"ナデシコ・ダイコンソウ","9/5":"ケイトウ","9/6":"クルマユリ","9/7":"ヘリアンサス・オレンジ","9/8":"ホウセンカ","9/9":"オミナエシ・キク・ウラギク","9/10":"ダリア・エゾギク(白)","9/11":"ブドウ・アロエ","9/12":"フトイ・クレマチス","9/13":"クズ・ヤナギ","9/14":"アザミ・マルメロ","9/15":"サネカズラ・ダリア(赤)","9/16":"ハゲイトウ・リンドウ","9/17":"シュウカイドウ・エリカ(白)","9/18":"リンドウ(白)・アザミ・クジャクソウ","9/19":"サルビア","9/20":"リンドウ(紫)・ローズマリー","9/21":"カンナ・イヌサフラン","9/22":"アカネ","9/23":"マンジュシャゲ・イチイ","9/24":"ダリア(黄)","9/25":"ウラギク","9/26":"イチイ・カキ","9/27":"トレニア","9/28":"フジバカマ","9/29":"ススキ・リンゴ","9/30":"シュウメイギク","10/1":"ハギ・キク(赤・紅)","10/2":"ヘレニウム・アンズ","10/3":"シオン・モミジ・カエデ","10/4":"レースフラワー","10/5":"チョウセンアサガオ","10/6":"コスモス(赤)","10/7":"チョロギ・モミ・キンモクセイ","10/8":"ガーベラ(橙)・パセリ","10/9":"ホトトギス・ウイキョウ","10/10":"ジュズダマ・メロン","10/11":"コリウス・ミソハギ","10/12":"ガーベラ(黄)","10/13":"アカンサス・シモツケ","10/14":"コスモス(白)","10/15":"クレオメ・スイートバジル","10/16":"マリーゴールド(橙)・コケバラ","10/17":"フヨウ・ブドウ","10/18":"ミソハギ・ツルコケモモ","10/19":"アキノキリンソウ・ホウセンカ(紅)","10/20":"ニシキギ・アサ","10/21":"チトニア・アザミ","10/22":"コスモス(ピンク)・アオキ・オモダカ","10/23":"ゼフィランサス","10/24":"ガーベラ(ピンク)・ウメ","10/25":"ミセバヤ・カエデ","10/26":"イチョウ・スイバ","10/27":"ツリフネソウ・ノバラ","10/28":"ホップ","10/29":"アゲラタム・ゲッカビジン","10/30":"スイレン・ロベリア","10/31":"モミジ","11/1":"アケビ・セイヨウカリン","11/2":"キンモクセイ・ルピナス","11/3":"キク(黄)・ブリオニア","11/4":"ムラサキシキブ・コタニワタリ","11/5":"サザンカ(白)・マツバギク・マツバボタン","11/6":"センノウ・フジバカマ","11/7":"ユーカリ・タンジー","11/8":"ヒイラギ・センノウ","11/9":"ルピナス・ミルラ","11/10":"ブバリア(ピンク)・フヨウ","11/11":"マユミ・ツバキ(白)","11/12":"ワックスフラワー・レモン","11/13":"ハシバミ・ナナカマド","11/14":"アジアンタム・マツ","11/15":"ヤマユリ・オレガノ","11/16":"サザンカ(赤)・クリスマスローズ","11/17":"ベゴニア(赤)","11/18":"ナナカマド・ヤマユリ","11/19":"オトギリソウ","11/20":"カラスウリ・ゲッカビジン","11/21":"オキザリス","11/22":"アロエ","11/23":"キク(白)・シダ","11/24":"ペペロミア・ガマズミ","11/25":"セントポーリア・リュウスコチナス","11/26":"ラケナリア","11/27":"キク(赤)","11/28":"オンシジューム・エゾギク","11/29":"ベゴニア(白)","11/30":"ユーチャリス・アツモリソウ","12/1":"カランコエ","12/2":"ドラセナ・シネラリア","12/3":"ファレノプシス・ベラドンナ・ラベンダー","12/4":"ハボタン・スイバ","12/5":"ナンテン・ツワブキ・アンブロシア","12/6":"センナリホオズキ・ヒイラギ・ユキノシタ","12/7":"ウメモドキ・セントポーリア・ラケナリア","12/8":"シクラメン(白)・チャ・ヨシ","12/9":"グロリオサ","12/10":"シャコバサボテン・ツバキ(赤)","12/11":"ホーリー","12/12":"ムラサキハナナ・ワタ","12/13":"デンドロビウム・キク(紫紅)","12/14":"サイネリア(紫)","12/15":"カトレア(黄)・バラ(赤)・ジンチョウゲ","12/16":"ストレリチア・ハンノキ","12/17":"ツワブキ・ビワ","12/18":"リカステ・セージ","12/19":"オモト・カガリビバナ・スノーフレーク","12/20":"クンシラン・パイナップル","12/21":"コルチカム・ミント","12/22":"シクラメン(赤)・ショウジョウボク・ヒャクニチソウ","12/23":"カトレア(紫)・プラタナス","12/24":"モミ・ヤドリギ","12/25":"ポインセチア(赤)・ヒイラギ","12/26":"クリスマスローズ・フユベゴニア","12/27":"ヤブコウジ・パフィオペディルム","12/28":"パフィオペディルム・ザクロ","12/29":"ポインセチア(白)・ホオズキ","12/30":"アナナス・ベニベンケイ","12/31":"センリョウ・ヒノキ"};
+const BF_SRC = "Wikipedia「誕生花」の日付一覧（全国花育活動推進協議会などを出典とする一覧）。誕生花は出典によって日付が違います。";
+const BF_COLOR = {"レッド": "赤", "ホワイト": "白", "イエロー": "黄", "パープル": "紫", "ピンク": "ピンク", "ブルー": "青"};
+const BF_ALIAS = {"チコリー": "チコリ", "モミノキ": "モミ", "チャノキ": "チャ"};
+var BF_REV = null;
+function bfRev(){
+  if (BF_REV) return BF_REV;
+  BF_REV = new Map();
+  for (const [d, s] of Object.entries(BF_DAYS)) for (const f of s.split("・")){
+    const m = f.match(/^(.*?)(?:\((.*)\))?$/); const k = kn(m[1]);
+    if (!BF_REV.has(k)) BF_REV.set(k, []);
+    BF_REV.get(k).push({d, q: m[2] || "", f});
+  }
+  return BF_REV;
+}
+// キャラの誕生花の日付：[{d:"1/6", q:"ピンク"}]（同じ日の重複はまとめる）
+function bfOf(c){
+  if (c._bf !== undefined) return c._bf;
+  const b = BASE(c.nm), rev = bfRev();
+  let l = rev.get(kn(BF_ALIAS[b] || b)) || [];
+  if (!l.length){
+    const m = b.match(/^(レッド|ホワイト|イエロー|パープル|ピンク|ブルー)(.+)$/);
+    if (m && rev.has(kn(m[2]))) l = rev.get(kn(m[2])).filter(x => !x.q || x.q.split("・").includes(BF_COLOR[m[1]]));
+  }
+  const seen = new Set(); const out = [];
+  for (const x of l){ const key = x.d + "|" + x.q; if (seen.has(key)) continue; seen.add(key); out.push(x); }
+  out.sort((a, b) => { const [am, ad] = a.d.split("/").map(Number), [bm, bd] = b.d.split("/").map(Number); return am - bm || ad - bd; });
+  return c._bf = out;
+}
+function bfText(c){ return bfOf(c).map(x => x.d.replace("/", "月") + "日" + (x.q ? `（${x.q}）` : "")).join("、"); }
+function bfToday(off = 0){ const t = new Date(Date.now() + off * 864e5); return (t.getMonth() + 1) + "/" + t.getDate(); }
+// 「12/25」「12月25日」で探す
+function bfParseDate(q){
+  const m = String(q || "").normalize("NFKC").replace(/\s+/g, "").match(/^(?:誕生花)?(\d{1,2})(?:\/|月)(\d{1,2})日?$/);
+  if (!m) return null; const mo = +m[1], d = +m[2];
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? mo + "/" + d : null;
+}
+function bfCharsOn(d){ return chars.filter(c => bfOf(c).some(x => x.d === d)); }
+function renderHomeBf(){
+  const el = $("home-bf"); if (!el) return;
+  const rows = [];
+  for (let i = 0; i < 7; i++){
+    const d = bfToday(i), cs = bfCharsOn(d);
+    for (const c of cs) rows.push(`<li data-n="${esc(c.n)}">${iconHTML(c)}<span class="t"><b>${esc(c.nm)}</b><small>${i === 0 ? "今日" : esc(d.replace("/", "月") + "日")}・${esc(bfOf(c).filter(x => x.d === d).map(x => BASE(c.nm) + (x.q ? `（${x.q}）` : "")).join("、"))}${c.own ? "・所持" : ""}</small></span></li>`);
+  }
+  el.innerHTML = rows.slice(0, 10).join("") || `<li class="muted">今日から1週間に誕生花の日をむかえるキャラはいません。</li>`;
+  $("home-bf-h").textContent = `誕生花のキャラ（${bfToday().replace("/", "月")}日から1週間）`;
+}
+$("home-bf").onclick = e => { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); };
+$("home-bf-go").onclick = () => { F.bf = "today"; $("f-bf").value = "today"; setView("list"); };
 
 /* ===================== 探す・比べる ===================== */
 // あいまい検索用：kn（カタカナ→ひらがな等）に加えて、濁点・半濁点・小さい文字・長音を無視する
@@ -3682,7 +3740,7 @@ function applyFp(i){
   for (const k of FP_STR) F[k] = z.f[k] || "";
   for (const k of FP_SET){ F[k].clear(); for (const v of z.f[k]) F[k].add(v); }
   $("q").value = F.q; $("qa").value = F.qa;
-  for (const [id, k] of [["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"]]) $(id).value = F[k];
+  for (const [id, k] of [["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"],["f-bf","bf"]]) $(id).value = F[k];
   $("fp-sel").value = String(i); $("fp-del").disabled = false;
   sortKey = z.sk; sortDir = z.sd; savePrefs(); limit = 400; buildFilters(); buildEfFilter(); render();
   toast(`「${z.name}」の条件にしました`);
@@ -3724,7 +3782,7 @@ function gsRender(){
   const out = $("gs-out"); GS_ITEMS = []; GS_AT = -1;
   if (!words.length){
     const recent = gsRecent().map(n => chars.find(c => c.n === n)).filter(Boolean);
-    out.innerHTML = `<p class="gs-hint">キャラ・スキル・アビリティ・専用装備・メモリーをまとめて探します。ひらがな・カタカナ、濁点や「ー」の有無、略した打ち方（例：<b>なず</b>、<b>あさくり</b>）でも見つかります。効果の言葉（例：<b>軽減</b>、<b>再行動</b>、<b>防御ダウン</b>）を打つと、その効果を持つキャラを逆引きできます。</p>`
+    out.innerHTML = `<p class="gs-hint">キャラ・スキル・アビリティ・専用装備・メモリーをまとめて探します。ひらがな・カタカナ、濁点や「ー」の有無、略した打ち方（例：<b>なず</b>、<b>あさくり</b>）でも見つかります。効果の言葉（例：<b>軽減</b>、<b>再行動</b>、<b>防御ダウン</b>）を打つと、その効果を持つキャラを逆引きできます。品種（例：<b>バラ科</b>）や誕生花の日付（例：<b>12/25</b>）でも探せます。</p>`
       + (recent.length ? `<div class="gs-g"><h3>最近開いたキャラ</h3>${recent.map(c => gsItem({act: "c", n: c.n}, `${iconHTML(c)}<span class="gs-m"><b>${esc(c.nm)}</b><small>${esc(c.a)}・${esc(c.r)}・${esc(c.tp || "")}${c.own ? "" : "・未所持"}</small></span>`)).join("")}</div>` : "");
     return;
   }
@@ -3738,6 +3796,9 @@ function gsRender(){
   if (ch.length) html.push(`<div class="gs-g"><h3>キャラ <small>${ch.length}件</small></h3>` + ch.slice(0, 12).map(({x}) => {
     const c = x.c; return gsItem({act: "c", n: c.n}, `${iconHTML(c)}<span class="gs-m"><b>${fzHl(c.nm, words)}</b><small>${esc(c.a)}・${esc(c.k)}・${esc(c.r)}・${esc(c.tp || "")}${c.own ? "" : "・未所持"}</small></span><span class="gs-r"><button class="ghost sm" type="button" data-gcmp="${c.n}" title="比べるに追加">${CMP.includes(c.n) ? "比べる中" : "比べる＋"}</button></span>`);
   }).join("") + (ch.length > 12 ? gsItem({act: "q", q: $("gs-q").value}, `<span class="gs-m"><b>名前で絞った一覧を開く（${ch.length}件）</b></span>`) : "") + `</div>`);
+  // 誕生花（「12/25」「12月25日」）
+  const bd = bfParseDate($("gs-q").value);
+  if (bd){ const cs = bfCharsOn(bd); html.push(`<div class="gs-g"><h3>${esc(bd.replace("/", "月"))}日が誕生花のキャラ <small>${cs.length}体</small></h3>` + (cs.length ? cs.slice(0, 20).map(c => gsItem({act: "c", n: c.n}, `${iconHTML(c)}<span class="gs-m"><b>${esc(c.nm)}</b><small>誕生花：${esc(bfText(c))}</small></span>`)).join("") : `<p class="gs-hint">この日が誕生花のキャラはいません（この日の誕生花：${esc(BF_DAYS[bd] || "—")}）</p>`) + `</div>`); }
   // 効果で逆引き
   const efs = efMatchQuery(words);
   if (efs.length){ const cnt = efCounts(); html.push(`<div class="gs-g"><h3>効果で逆引き</h3>` + efs.map(({k}) => gsItem({act: "ef", k}, `<span class="gs-ic">効</span><span class="gs-m"><b>${esc(EFFECTS[k][0])}</b><small>${esc(EFFECTS[k][1])}系・持っているキャラ ${cnt[k]}体を効果の大きい順に</small></span>`)).join("") + `</div>`); }
