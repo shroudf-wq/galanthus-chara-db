@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wGlD14rA/r7mUchwOfCPa5EKv+911CR/+yCNBeapVWs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rfcYLcuL3TJ3R4URdcvJ/dar5LDel8AcIxsnwb/YQ2Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -382,6 +382,8 @@ table.db tbody tr:hover td, table.db tbody tr:hover td.name{background:var(--acc
 .tm-eff th.cmp,.tm-eff td.cmp{border-left:1px dashed var(--line-strong)}
 .st-cand-mode{margin:6px 0 2px}
 .st-fix{color:var(--accent);font-weight:700}
+.sl-tf{width:100%;min-width:0;font-size:12px;padding:3px 4px;border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.sl-tf.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
 .selbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);padding:8px 10px;margin:8px 0;font-size:13px}
 .selbar b{margin-right:4px}
 tr.sel td,.cards-list li.sel{background:var(--accent-soft)}
@@ -1680,6 +1682,44 @@ function charEffects(c){
   const list = top ? top[1].flatMap(l => parseLine(l)).filter(e => e.key) : [];
   effCache.set(key, list); return list;
 }
+// アビリティの「--〇〇変身中--」以降は変身中だけの効果。「[自身が変身中]」「[〇〇変身時]」の付いた行も変身中だけ
+const tfCache = new Map();
+function transformInfo(c){
+  const det = detOf(c); const key = c.n + "|" + (det ? 1 : 0);
+  if (tfCache.has(key)) return tfCache.get(key);
+  const top = det ? stagesOf(det)[0] : null; let info = null;
+  if (top){
+    const base = [], secs = []; let cur = null;
+    for (const l of top[1]){
+      const s = String(l || "").normalize("NFKC").trim(); const m = s.match(/^-{2}([^-].*?)-{2}/);
+      if (m && !/^-{3,}/.test(s)){ cur = {nm: m[1].replace(/変身中$/, "").replace(/中$/, "").trim() || "変身", lines: []}; secs.push(cur); continue; }
+      (cur ? cur.lines : base).push(l);
+    }
+    const tagged = base.some(l => /\[[^\]]*変身(中|時)\]/.test(String(l).normalize("NFKC")));
+    if (secs.length || tagged){
+      const nm = (base.join("\n").normalize("NFKC").match(/「([^」]+)」に変身/) || [])[1];
+      info = {forms: secs.length ? secs.map(x => x.nm) : [nm || "変身中"], base, secs,
+        skill: secs.map(x => { const h = x.lines.map(l => String(l).normalize("NFKC")).find(l => /戦闘スキル変更/.test(l)); return h ? h.replace(/^※?戦闘スキル変更[:：]?/, "").trim() : ""; })};
+    }
+  }
+  tfCache.set(key, info); return info;
+}
+function formEffects(c, f){
+  const tf = transformInfo(c); if (!tf) return charEffects(c);
+  if (!(f > 0 && f <= tf.forms.length)) f = 0;
+  const name = f ? tf.forms[f - 1] : "";
+  const lines = [];
+  for (const l of tf.base){
+    const s = String(l || "").normalize("NFKC"); const m = s.match(/\[([^\]]*変身(?:中|時))\]/);
+    if (!m){ lines.push(l); continue; }
+    if (!f) continue;
+    const want = m[1].replace(/^自身が/, "").replace(/変身(中|時)$/, "").trim();
+    if (want && tf.secs.length && !name.includes(want) && !want.includes(name)) continue;
+    lines.push(s.replace(m[0], ""));
+  }
+  if (f && tf.secs[f - 1]) lines.push(...tf.secs[f - 1].lines);
+  return lines.flatMap(l => parseLine(l)).filter(e => e.key);
+}
 function rsEffects(l){
   if (!Array.isArray(l) || !l.length) return [];
   const out = [];
@@ -1693,7 +1733,7 @@ function memEffects(m){
   return lines.flatMap(l => parseLine(l)).filter(e => e.key);
 }
 function fmtVal(v, unit){ return v == null ? "" : (Math.round(v * 100) / 100) + unit; }
-function emptyTeam(name){ return {name: name || "編成1", m: [null, null, null, null, null], mems: [null, null, null, null, null], rs: [[], [], [], [], []]}; }
+function emptyTeam(name){ return {name: name || "編成1", m: [null, null, null, null, null], mems: [null, null, null, null, null], rs: [[], [], [], [], []], tf: [0, 0, 0, 0, 0]}; }
 function ensureTeamIds(arr){
   let mx = 0; for (const t of arr) if (isNo(t.id)) mx = Math.max(mx, t.id);
   const seen = new Set();
@@ -1728,12 +1768,13 @@ function sanitizeTeamsRaw(x){
       return Array.from({length: 5}, (_, i) => { const n = vNum(Array.isArray(t.mems) ? t.mems[i] : (i === first ? t.mem : null)); return isNo(n) && isNo(vNum(m[i])) ? n : null; });
     })(),
     rs: Array.from({length: 5}, (_, i) => isNo(vNum(Array.isArray(t.m) ? t.m[i] : null)) && Array.isArray(t.rs) ? rsList(t.rs[i]) : []),
+    tf: Array.from({length: 5}, (_, i) => { const f = vNum(Array.isArray(t.tf) ? t.tf[i] : 0); return isNo(vNum(Array.isArray(t.m) ? t.m[i] : null)) && f > 0 && f < 10 ? f : 0; }),
     st: isNo(vNum(t.st)) ? vNum(t.st) : null,
   }));
 }
 let teamIdx = 0, rsOpen = null, tgtSlot = null, dragFrom = null;
 function swapSlots(t, a, b){
-  for (const k of ["m", "mems", "rs"]){ if (!Array.isArray(t[k])) continue; const x = t[k][a]; t[k][a] = t[k][b]; t[k][b] = x; }
+  for (const k of ["m", "mems", "rs", "tf"]){ if (!Array.isArray(t[k])) continue; const x = t[k][a]; t[k][a] = t[k][b]; t[k][b] = x; }
 }
 try { teamIdx = Math.max(0, Number(localStorage.getItem("galanthus-team")) || 0); } catch(e){}
 function teams(){ return U.teams && U.teams.length ? U.teams : [emptyTeam()]; }
@@ -1749,7 +1790,7 @@ async function addToTeam(n){
     if (cur === i){ toast("すでにその枠に入っています"); renderTeam(); return; }
     if (cur >= 0){ await saveTeam(tt => swapSlots(tt, cur, i)); toast("枠を入れ替えました"); return; }
     const had = t.m[i] != null;
-    await saveTeam(tt => { tt.m[i] = n; tt.rs[i] = []; }); toast(had ? `${i + 1}番目のキャラを入れ替えました` : `${i + 1}番目の枠に入れました`); return;
+    await saveTeam(tt => { tt.m[i] = n; tt.rs[i] = []; if (tt.tf) tt.tf[i] = 0; }); toast(had ? `${i + 1}番目のキャラを入れ替えました` : `${i + 1}番目の枠に入れました`); return;
   }
   if (t.m.includes(n)){ toast("すでに編成に入っています"); return; }
   const i = t.m.indexOf(null); if (i < 0){ toast("5人埋まっています。先に誰かを外してください"); return; }
@@ -1763,7 +1804,9 @@ function teamSummary(t){
   const tm = Array.isArray(t.mems) ? t.mems : [];
   const mems = members.map((c, i) => c && tm[i] != null ? MEM.find(m => m.id === tm[i]) || null : null);
   const sources = [];
-  members.forEach((c, i) => { if (c) sources.push({who: c.nm, slot: i, effs: charEffects(c)}); });
+  const tfs = Array.isArray(t.tf) ? t.tf : [];
+  const forms = members.map((c, i) => { const tf = c ? transformInfo(c) : null; const f = tf && tfs[i] > 0 && tfs[i] <= tf.forms.length ? tfs[i] : 0; return {tf, f, nm: f ? tf.forms[f - 1] : ""}; });
+  members.forEach((c, i) => { if (c) sources.push({who: c.nm + (forms[i].f ? `（変身：${forms[i].nm}）` : ""), slot: i, effs: forms[i].tf ? formEffects(c, forms[i].f) : charEffects(c)}); });
   // メモリーの「自分だけ」の効果は、付けたキャラの効果として数える
   mems.forEach((m, i) => { if (m) sources.push({who: `${members[i].nm}（${m.nm}）`, slot: i, effs: memEffects(m)}); });
   // 百花錬成は編成の枠（＝そのキャラの専用装備）ごとに記録する
@@ -1815,7 +1858,7 @@ function teamSummary(t){
     if (tg.has("hitup") && ["evade","spevade"].some(any) && !["nullify","barrier"].some(has)) sw("hitup", "敵が命中率を上げてきます。回避に頼った守りは崩れやすいです。");
     if (tg.has("skdown") && !has("skrate")) sw("skdown", "スキル発動率を下げてくる敵がいます。スキル発動率アップがありません。");
   }
-  return {members, mems, agg, selfList, attrs, types, warn, totalStat, stage, swarn, swTags};
+  return {members, mems, agg, selfList, attrs, types, warn, totalStat, stage, swarn, swTags, forms};
 }
 /* --- たたき台の自動提案 --- */
 const PRESETS = {
@@ -1969,6 +2012,7 @@ function renderTeam(){
   $("tm-slots").innerHTML = s.members.map((c, i) => c
     ? `<div class="slot-col" data-col="${i}"><div class="slot${tgtSlot === i ? " tgt" : ""}" data-i="${i}" draggable="true">${iconHTML(c)}<div class="sl-txt"><b>${esc(c.nm)}</b><small><span class="attr ${esc(c.a)}">${esc(c.a)}</span> ${esc(c.tp || "")} ${c.own ? "" : "・未所持"}</small></div><button class="x sl-x" type="button" data-rm="${i}" aria-label="外す">×</button><button class="sl-sw" type="button" data-sw="${i}" title="入れ替え" aria-label="${i + 1}番目の枠を選んで入れ替える" aria-pressed="${tgtSlot === i}">⇄</button></div>`
       + `<select class="sl-mem${s.mems[i] ? " on" : ""}" data-mi="${i}" aria-label="${esc(c.nm)}のメモリー">${memOpts.replace(`value="${s.mems[i] ? s.mems[i].id : ""}"`, `value="${s.mems[i] ? s.mems[i].id : ""}" selected`)}</select>`
+      + (s.forms[i].tf ? `<select class="sl-tf${s.forms[i].f ? " on" : ""}" data-tf="${i}" aria-label="${esc(c.nm)}の変身"><option value="0">変身前</option>${s.forms[i].tf.forms.map((nm, k) => `<option value="${k + 1}"${s.forms[i].f === k + 1 ? " selected" : ""}>変身：${esc(nm)}</option>`).join("")}</select>` : "")
       + `<button class="ghost rs-btn${(t.rs?.[i] || []).some(e => e.id) ? " on" : ""}${rsOpen === i ? " open" : ""}" type="button" data-rse="${i}" aria-expanded="${rsOpen === i}">百花錬成${(t.rs?.[i] || []).filter(e => e.id).length ? "（" + t.rs[i].filter(e => e.id).length + "）" : ""}</button></div>`
     : `<div class="slot-col" data-col="${i}"><div class="slot empty${tgtSlot === i ? " tgt" : ""}" data-i="${i}" role="button" tabindex="0" aria-pressed="${tgtSlot === i}">${tgtSlot === i ? "ここに入れる" : "空き"}</div></div>`).join("");
   if (tgtSlot != null && tgtSlot >= 5) tgtSlot = null;
@@ -1983,7 +2027,7 @@ function renderTeam(){
   }
   const attrTxt = Object.entries(s.attrs).map(([a, n]) => `<span class="attr ${esc(a)}">${esc(a)}</span>×${n}`).join("　") || "—";
   const typeTxt = Object.entries(s.types).map(([a, n]) => `${esc(a)}×${n}`).join("　") || "—";
-  const sks = s.members.map(c => c ? skillInfo(c) : null);
+  const sks = s.members.map((c, i) => { const k = c ? skillInfo(c) : null; const f = s.forms[i]; if (k && f.f && f.tf.skill[f.f - 1]) return {...k, ex: [...k.ex, "変身中は「" + f.tf.skill[f.f - 1] + "」に変わる"]}; return k; });
   const skCnt = {}; sks.forEach(k => { if (k) skCnt[k.tgt] = (skCnt[k.tgt] || 0) + 1; });
   const skTxt = Object.entries(skCnt).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${esc(t)}×${n}`).join("　") || "—";
   $("tm-meta").innerHTML = `<span>属性：${attrTxt}</span><span>タイプ：${typeTxt}</span><span>スキル：${skTxt}</span><span>総合力合計：<b class="num">${s.totalStat}</b></span>`;
@@ -2070,7 +2114,7 @@ async function teamImage(){
     txt(c.nm, x + 12, top + 140, 15, "#1f2a22", 700, cw - 24);
     txt(c.a, x + 12, top + 164, 14, AC[c.a] || "#333", 700); txt(c.tp || "", x + 34, top + 164, 13, "#5b6b60", 400, cw - 46);
     const m = s.mems[i]; txt(m ? "◆ " + m.nm : "◆ メモリーなし", x + 12, top + 192, 12.5, m ? "#2f6b4a" : "#a3b0a7", 400, cw - 24);
-    const rsN = (t.rs?.[i] || []).filter(e => e.id).length; if (rsN) txt(`百花錬成 ${rsN}枠`, x + 12, top + 216, 12.5, "#2f6b4a", 400, cw - 24);
+    const rsN = (t.rs?.[i] || []).filter(e => e.id).length; const fm = s.forms[i]; const extra = [rsN ? `百花錬成 ${rsN}枠` : "", fm.f ? `変身：${fm.nm}` : ""].filter(Boolean).join("・"); if (extra) txt(extra, x + 12, top + 216, 12.5, "#2f6b4a", 400, cw - 24);
   });
   let y = top + 240 + 40;
   txt("パーティ全体・敵への効果", P, y, 16, "#1f2a22", 700); y += 14;
@@ -2201,6 +2245,7 @@ function teamCode(t){
   if (t.st != null) o.s = t.st;
   const rs = (t.rs || []).map(l => (l || []).filter(e => e.id).map(e => e.v != null ? [e.id, e.v] : [e.id]));
   if (rs.some(l => l.length)) o.r = rs;
+  if ((t.tf || []).some(f => f > 0)) o.f = t.tf.map(f => f || 0);
   return "GT1." + b64uEnc(JSON.stringify(o));
 }
 function shareURL(t){ return SHARE_BASE + "#t=" + teamCode(t); }
@@ -2212,12 +2257,13 @@ function parseTeamCode(txt){
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const arr = a => Array.isArray(a) ? a : [];
   const raw = {name: vStr(o.n, 40) || "共有された編成", m: arr(o.m).slice(0, 5), mems: arr(o.k).slice(0, 5), st: o.s,
-    rs: Array.from({length: 5}, (_, i) => arr(arr(o.r)[i]).slice(0, RS_MAX).map(e => Array.isArray(e) ? {id: typeof e[0] === "string" ? e[0] : "", v: e[1]} : null))};
+    tf: arr(o.f).slice(0, 5), rs: Array.from({length: 5}, (_, i) => arr(arr(o.r)[i]).slice(0, RS_MAX).map(e => Array.isArray(e) ? {id: typeof e[0] === "string" ? e[0] : "", v: e[1]} : null))};
   const t = sanitizeTeamsRaw([raw])[0]; if (!t) return null;
   const known = new Set(chars.map(c => c.n)); const missing = [];
-  t.m.forEach((n, i) => { if (n != null && !known.has(n)){ missing.push(n); t.m[i] = null; t.mems[i] = null; t.rs[i] = []; } });
+  t.m.forEach((n, i) => { if (n != null && !known.has(n)){ missing.push(n); t.m[i] = null; t.mems[i] = null; t.rs[i] = []; t.tf[i] = 0; } });
   t.mems = t.mems.map(id => id != null && MEM.some(x => x.id === id) ? id : null);
   t.rs = t.rs.map(l => l.filter(e => e.id));
+  t.tf = t.tf.map((f, i) => { const c = t.m[i] != null ? chars.find(x => x.n === t.m[i]) : null; const tf = c ? transformInfo(c) : null; return tf && f <= tf.forms.length ? f : 0; });
   if (t.st != null && !STAGES.some(x => x.id === t.st)) t.st = null;
   t.id = null;
   return {t, missing};
@@ -2334,7 +2380,7 @@ function initTeamUI(){
   let qt2; $("ts-q").oninput = e => { clearTimeout(qt2); qt2 = setTimeout(() => { TF.q = e.target.value.trim(); renderTeamSearch(); }, 150); };
   $("ts-list").onclick = e => { const n = Number(e.target.dataset.add); if (isNo(n)) addToTeam(n); else { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); } };
   $("tm-slots").onclick = async e => {
-    if (e.target.dataset.rm != null){ const i = Number(e.target.dataset.rm); const nm = chars.find(x => x.n === curTeam().m[i])?.nm || "キャラ"; await saveTeam(t => { t.m[i] = null; t.mems[i] = null; t.rs[i] = []; }, `${nm}を外しました`); if (rsOpen === i) rsOpen = null; return; }
+    if (e.target.dataset.rm != null){ const i = Number(e.target.dataset.rm); const nm = chars.find(x => x.n === curTeam().m[i])?.nm || "キャラ"; await saveTeam(t => { t.m[i] = null; t.mems[i] = null; t.rs[i] = []; if (t.tf) t.tf[i] = 0; }, `${nm}を外しました`); if (rsOpen === i) rsOpen = null; return; }
     if (e.target.id === "tm-tgt-x"){ tgtSlot = null; renderTeam(); return; }
     if (e.target.dataset.sw != null){
       const i = Number(e.target.dataset.sw);
@@ -2381,7 +2427,7 @@ function initTeamUI(){
   };
   $("tm-nameok").onclick = async () => { const v = $("tm-name").value.trim(); if (v) await saveTeam(t => { t.name = v; }); $("tm-namebox").hidden = true; };
   $("tm-namecancel").onclick = () => { $("tm-namebox").hidden = true; };
-  $("tm-clear").onclick = async () => { await saveTeam(t => { t.m = [null, null, null, null, null]; t.mems = [null, null, null, null, null]; t.rs = [[], [], [], [], []]; }, "編成を空にしました"); rsOpen = null; };
+  $("tm-clear").onclick = async () => { await saveTeam(t => { t.m = [null, null, null, null, null]; t.mems = [null, null, null, null, null]; t.rs = [[], [], [], [], []]; t.tf = [0, 0, 0, 0, 0]; }, "編成を空にしました"); rsOpen = null; };
   $("tm-del").onclick = async () => {
     if (teams().length <= 1){ await saveTeam(t => { Object.assign(t, emptyTeam(t.name)); }); return; }
     const nm = curTeam().name; await mutate(() => { U.teams = teams().slice(); U.teams.splice(teamIdx, 1); teamIdx = Math.max(0, teamIdx - 1); U.teams = sanitizeTeams(U.teams); }, `「${nm}」を削除しました`);
@@ -2391,6 +2437,11 @@ function initTeamUI(){
     const i = Number(e.target.dataset.mi); if (!(i >= 0 && i < 5)) return;
     const id = vNum(e.target.value); await saveTeam(t => { t.mems[i] = isNo(id) ? id : null; });
   };
+  $("tm-slots").addEventListener("change", async e => {
+    if (e.target.dataset.tf == null) return;
+    const i = Number(e.target.dataset.tf), f = vNum(e.target.value) || 0; if (!(i >= 0 && i < 5)) return;
+    await saveTeam(t => { t.tf = Array.isArray(t.tf) ? t.tf.slice() : [0, 0, 0, 0, 0]; t.tf[i] = f; });
+  });
   $("rs-ball").onchange = renderRSRef; renderRSRef();
   // ステージ
   $("st-cat").onchange = () => { stCat = $("st-cat").value; fillStageSel(); };
@@ -2465,7 +2516,7 @@ function stageFit(stage, own, wkOnly){
     for (const i of empty >= 0 ? [empty] : [0, 1, 2, 3, 4]){
       if (t.m.some((n, j) => n != null && j !== i && BASE(byNo.get(n)?.nm) === BASE(c.nm))) continue;
       const tt = {...t, m: t.m.slice(), mems: (t.mems || []).slice(), rs: (t.rs || []).map(l => (l || []).slice())};
-      tt.m[i] = c.n; tt.rs[i] = [];
+      tt.m[i] = c.n; tt.rs[i] = []; if (tt.tf) tt.tf = tt.tf.slice(), tt.tf[i] = 0;
       const g = scoreTeam(tt, w) - base;
       if (!best || g > best.g) best = {g, i, tt};
     }
@@ -2515,7 +2566,7 @@ function renderStageCand(stage){
     const n = Number(e.target.dataset.add);
     if (isNo(n)){
       const sl = e.target.dataset.slot;
-      if (sl != null){ const i = Number(sl); const nm = chars.find(c => c.n === curTeam().m[i])?.nm || "キャラ"; await saveTeam(tt => { tt.m[i] = n; tt.rs[i] = []; }, `${nm}と入れ替えました`); }
+      if (sl != null){ const i = Number(sl); const nm = chars.find(c => c.n === curTeam().m[i])?.nm || "キャラ"; await saveTeam(tt => { tt.m[i] = n; tt.rs[i] = []; if (tt.tf) tt.tf[i] = 0; }, `${nm}と入れ替えました`); }
       else addToTeam(n);
       return;
     }
@@ -3511,6 +3562,7 @@ const REMOTE = "https://raw.githubusercontent.com/shroudf-wq/galanthus-chara-db/
 let DATA_REV = 0, DATA_FROM = "", BUNDLED = null;
 function applyMaster(m, from){
   if (typeof effCache !== "undefined") effCache.clear();
+  if (typeof tfCache !== "undefined") tfCache.clear();
   if (m.mem && m.mem.length) { MEM = m.mem; buildMemFilters(); }
   if (m.st && m.st.length) STAGES = m.st;
   MASTER = new Map(m.cj.chars.map(c=>[c.n, c]));
