@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jFyIgHEYg4OyfvCiT+KKLLNWAaEho7a3IGuDnZcDcmA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2zNGD1TvgzrsitBA6rrePe7XFpqoKcUnP/cp8ggaVEU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -667,6 +667,26 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
   .cmpt thead th.cl{z-index:2}
   .cmpt.cols2{min-width:400px}.cmpt.cols3{min-width:600px}
 }
+
+.tagwrap{margin-top:8px}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tagbox .lbl{font-size:12px;color:var(--muted)}
+.tagbox .tb-l{display:flex;flex-wrap:wrap;gap:4px}
+.tagbox .tb-add{display:flex;gap:4px;align-items:center}
+.tagbox input{width:9em;padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.tb-sug{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tb-sug .chip{font-size:11.5px;padding:1px 8px;opacity:.8}
+.checks select{padding:2px 4px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:inherit}
+.tag.utag{background:#fff1c9;color:#7a5600}
+:root[data-theme="dark"] .tag.utag{background:#3d3418;color:#f3d98a}
+.selbar .sb-tag{display:inline-flex;gap:4px;align-items:center}
+.selbar .sb-tag input{width:8em;padding:4px 6px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.panel h2 small{font-weight:400;font-size:11px;color:var(--muted);margin-left:4px}
+.khs{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}
+.khs th,.khs td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.khs th{white-space:nowrap;font-weight:500}
+kbd{font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
+dialog.kh{width:min(560px,calc(100% - 20px))}
 </style>
 </head>
 <body>
@@ -698,6 +718,7 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
         <label class="sel themesel">見た目 <select id="theme-sel" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
         <button class="ghost" id="btn-csv">CSVで書き出し</button>
+        <button class="ghost" type="button" id="btn-kh" title="キーボード操作の一覧（?）" aria-label="キーボード操作の一覧">?</button>
   </nav>
 
   <div id="status" class="state">
@@ -707,10 +728,13 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
 
   <!-- LIST -->
   <section id="view-home" hidden>
+    <div class="welcome" id="home-bk" hidden><div><b>バックアップのおすすめ</b>　<span id="home-bk-t"></span>PC版とAndroid版のあいだで所持状況を移すときも、書き出したファイルを読み込みます。</div><div class="wl-act"><button class="primary" type="button" id="home-bk-go">バックアップを書き出す</button><button class="ghost" type="button" id="home-bk-x">1週間知らせない</button></div></div>
     <div class="home-kpi" id="home-kpi"></div>
     <div class="home-grid">
       <div class="panel"><div class="hp-h"><h2>新着キャラ</h2><button class="ghost" type="button" id="home-new-go">一覧で見る</button></div><ul class="hl" id="home-new"></ul></div>
       <div class="panel"><div class="hp-h"><h2 id="home-bf-h">誕生花のキャラ</h2><button class="ghost" type="button" id="home-bf-go">今日の誕生花を一覧で</button></div><ul class="hl" id="home-bf"></ul><p class="note" style="margin:6px 0 0;font-size:11.5px;color:var(--faint)">誕生花は出典によって日付が違うため、Wikipedia・ブルーミングスケープ・monokotoba・おりがみジャパンの一覧のどれかに載っている日をすべて出しています</p></div>
+      <div class="panel"><div class="hp-h"><h2>最近見たキャラ</h2></div><ul class="hl" id="home-rec"></ul></div>
+      <div class="panel" id="home-chg-p" hidden><div class="hp-h"><h2>データ更新でかわったところ<small>（14日間）</small></h2></div><ul class="hl" id="home-chg"></ul></div>
       <div class="panel"><div class="hp-h"><h2>出撃セット</h2><button class="ghost" type="button" id="home-sets-go">編成を開く</button></div><ul class="hl" id="home-sets"></ul></div>
       <div class="panel span2"><div class="hp-h"><h2>未所持の限定キャラ（期間限定・有償限定、コラボを除く・新しい順）</h2><button class="ghost" type="button" id="home-lim-go">一覧で見る</button></div><ul class="hl cols" id="home-lim"></ul></div>
     </div>
@@ -755,7 +779,8 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
           <label class="sel">所持 <select id="f-own"><option value="">すべて</option><option value="1">所持</option><option value="0">未所持</option></select></label>
           <label class="sel">作成 <select id="f-made"><option value="">すべて</option><option value="1">作成済み</option><option value="0">未作成</option></select></label>
           <label class="sel">評価S以上 <select id="f-grade"><option value="">指定なし</option><option value="hp">HP</option><option value="at">攻撃力</option><option value="df">防御力</option><option value="mv">移動力</option><option value="tot">総合力</option></select></label>
-          <label class="sel">育成 <select id="f-grow"><option value="">すべて</option><option value="b">開花済み</option><option value="nb">未開花</option><option value="s">昇華済み</option><option value="e">専用装備★6（錬成できる）</option><option value="m">メモあり</option></select></label>
+          <label class="sel">育成 <select id="f-grow"><option value="">すべて</option><option value="b">開花済み</option><option value="nb">未開花</option><option value="s">昇華済み</option><option value="e">専用装備★6（錬成できる）</option><option value="m">メモあり</option><option value="sl5">スキルLv5</option><option value="slx">スキルLv5未満・未記録</option></select></label>
+          <label class="sel">タグ <select id="f-tag" aria-label="自分用のタグ"><option value="">すべて</option></select></label>
           <label class="sel">コラボ <select id="f-cb"><option value="">すべて</option><option value="no">コラボを除く</option><option value="キャラ">コラボキャラのみ</option><option value="衣装">コラボ衣装の花騎士のみ</option><option value="any">コラボすべて</option></select></label>
           <label class="sel">誕生花 <select id="f-bf"><option value="">すべて</option><option value="any">わかるキャラ</option><option value="today">今日</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></label>
           <label class="sel">新着 <select id="f-nw"><option value="">すべて</option><option value="1">NEWのみ</option></select></label>
@@ -985,6 +1010,19 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
   <div class="dlg-h"><input class="gs-q" id="gs-q" type="search" placeholder="名前・スキル・アビリティ・メモリー・効果（例：なず、軽減）" autocomplete="off" aria-label="まとめて探す"><button class="x" type="button" id="gs-x" aria-label="閉じる">×</button></div>
   <div class="gs-out" id="gs-out" role="listbox" aria-label="検索結果"></div>
 </dialog>
+<dialog class="dlg kh" id="kh" aria-labelledby="kh-h">
+  <div class="dlg-h"><h2 id="kh-h">キーボード操作</h2><button class="x" type="button" id="kh-x" aria-label="閉じる">×</button></div>
+  <table class="khs"><tbody>
+    <tr><th><kbd>/</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd></th><td>まとめて探す（編成・メモリーのタブでは <kbd>/</kbd> でそのタブの検索）</td></tr>
+    <tr><th><kbd>1</kbd>〜<kbd>6</kbd></th><td>ホーム・一覧・集計・メモリー・編成・登録と管理に切り替え</td></tr>
+    <tr><th><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></th><td>まとめて探すの結果を選んで開く</td></tr>
+    <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>キャラ詳細で前・次のキャラ</td></tr>
+    <tr><th><kbd>F</kbd></th><td>キャラ詳細でお気に入りの切り替え</td></tr>
+    <tr><th><kbd>C</kbd></th><td>キャラ詳細で「比べる」に入れる・外す</td></tr>
+    <tr><th><kbd>Esc</kbd></th><td>開いている画面を閉じる</td></tr>
+    <tr><th><kbd>?</kbd></th><td>この一覧を開く</td></tr>
+  </tbody></table>
+</dialog>
 <dialog class="dlg cmp" id="cmp" aria-labelledby="cmp-h">
   <div class="dlg-h"><h2 id="cmp-h">キャラを比べる</h2><label class="chk"><input type="checkbox" id="cmp-diff"> 違いだけ表示</label><button class="ghost sm" type="button" id="cmp-clr">空にする</button><button class="x" type="button" id="cmp-x" aria-label="閉じる">×</button></div>
   <div id="cmp-body"></div>
@@ -1055,7 +1093,7 @@ let chars = [];            // merged list
 let calc = {};             // stat -> sorted ascending values
 let view = "home", mode = "val", limit = 400;
 let sortKey = "n", sortDir = 1;
-const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"", ef:"", es:"", ex:"", bf:"" };
+const F = { q:"", qa:"", attr:new Set(), nat:new Set(), rar:new Set(), tp:new Set(), year:"", src:"", like:"", own:"", made:"", grade:"", grow:"", nw:"", cb:"", ef:"", es:"", ex:"", bf:"", tag:"" };
 let NEWSET = new Set(), lastRows = [], selMode = false; const SEL = new Set();
 
 /* ---------- storage of UI prefs (per viewer, optional) ---------- */
@@ -1213,11 +1251,13 @@ function sanitizeNotes(x){
   for (const [k, v] of Object.entries(x).slice(0, 20000)){
     const n = vNum(k); if (!isNo(n) || !v || typeof v !== "object") continue;
     const g = {}; if (v.b) g.b = 1; if (v.s) g.s = 1; if (v.e) g.e = 1; const t = vStr(v.t, 300).trim(); if (t) g.t = t;
+    const sl = vNum(v.sl); if (sl >= 1 && sl <= 5) g.sl = sl;
+    if (Array.isArray(v.tg)){ const tg = [...new Set(v.tg.slice(0, 12).map(x => vStr(x, 20).normalize("NFKC").trim()).filter(Boolean))]; if (tg.length) g.tg = tg; }
     if (Object.keys(g).length) o[n] = g;
   }
   return o;
 }
-const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf"], FP_SET = ["attr","nat","rar","tp"];
+const FP_STR = ["q","qa","year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf","tag"], FP_SET = ["attr","nat","rar","tp"];
 function sanitizeFps(x){
   if (!Array.isArray(x)) return [];
   return x.slice(0, 30).filter(z => z && typeof z === "object" && z.f && typeof z.f === "object").map(z => {
@@ -1418,6 +1458,7 @@ function buildFilters(){
   fillSelect($("f-src"), uniq(SRCS_BASE,"src"), F.src);
   $("f-src").insertAdjacentHTML("beforeend", `<option value="${LIM_ALL}"${F.src === LIM_ALL ? " selected" : ""}>期間限定＋有償限定</option>`);
   fillSelect($("f-like"), uniq(LIKES_BASE,"like"), F.like);
+  if (typeof buildTagFilter === "function") buildTagFilter();
 }
 function matches(c){
   if (F.q){ const nm = knName(c), sp = c._ksp !== undefined ? c._ksp : (c._ksp = kn(c.sp || "")); if (!knWords(F.q).every(w => nm.includes(w) || sp.includes(w))) return false; }
@@ -1434,7 +1475,9 @@ function matches(c){
   if (F.grade && mOf(c,F.grade).grade !== "S") return false;
   if (F.grow){ const g = U.notes?.[c.n] || {};
     if (F.grow === "b" && !g.b) return false; if (F.grow === "nb" && g.b) return false;
-    if (F.grow === "s" && !g.s) return false; if (F.grow === "e" && !g.e) return false; if (F.grow === "m" && !g.t) return false; }
+    if (F.grow === "s" && !g.s) return false; if (F.grow === "e" && !g.e) return false; if (F.grow === "m" && !g.t) return false;
+    if (F.grow === "sl5" && g.sl !== 5) return false; if (F.grow === "slx" && g.sl === 5) return false; }
+  if (F.tag){ const tg = U.notes?.[c.n]?.tg || []; if (F.tag === "*" ? !tg.length : !tg.includes(F.tag)) return false; }
   if (F.nw && !NEWSET.has(c.n)) return false;
   if (F.cb){ const cb = c.cb || ""; if (F.cb === "no" ? cb : F.cb === "any" ? !cb : cb !== F.cb) return false; }
   if (F.ef && !efHit(c)) return false;
@@ -1524,7 +1567,7 @@ function cardHTML(c){
 function cbTag(c){ return c.cb === "キャラ" ? `<span class="tag cb" title="他の作品から来たコラボキャラ">コラボ</span>` : c.cb === "衣装" ? `<span class="tag cb" title="花騎士がコラボ作品の衣装を着たもの">コラボ衣装</span>` : ""; }
 function growTags(c){
   const g = U.notes?.[c.n]; if (!g) return "";
-  return (g.b ? `<span class="tag grow">開花</span>` : "") + (g.s ? `<span class="tag grow">昇華</span>` : "") + (g.e ? `<span class="tag grow">専★6</span>` : "") + (g.t ? `<span class="tag grow" title="${esc(g.t)}">メモ</span>` : "");
+  return (g.b ? `<span class="tag grow">開花</span>` : "") + (g.s ? `<span class="tag grow">昇華</span>` : "") + (g.e ? `<span class="tag grow">専★6</span>` : "") + (g.t ? `<span class="tag grow" title="${esc(g.t)}">メモ</span>` : "") + (g.sl ? `<span class="tag grow">SLv${g.sl}</span>` : "") + (g.tg || []).map(t => `<span class="tag utag">${t === TAG_FAV ? "★" : esc(t)}</span>`).join("");
 }
 /* --- まとめて選ぶ --- */
 function renderSelBar(){
@@ -1533,7 +1576,8 @@ function renderSelBar(){
   if (!selMode) return;
   bar.innerHTML = `<b>${SEL.size}体を選択中</b><button class="ghost" type="button" data-sb="all">表示中の${lastRows.length}体をすべて選ぶ</button><button class="ghost" type="button" data-sb="none"${SEL.size ? "" : " disabled"}>選択を外す</button>`
     + `<button class="primary" type="button" data-sb="own"${SEL.size ? "" : " disabled"}>所持にする</button><button class="ghost" type="button" data-sb="unown"${SEL.size ? "" : " disabled"}>未所持にする</button><button class="ghost" type="button" data-sb="made"${SEL.size ? "" : " disabled"}>作成済みにする</button>`
-    + `<button class="ghost" type="button" data-sb="cmp"${SEL.size >= 2 && SEL.size <= CMP_MAX ? "" : " disabled"} title="2〜3体を選ぶと並べて比べられます">選んだ${SEL.size >= 2 && SEL.size <= CMP_MAX ? SEL.size + "体" : "2〜3体"}を比べる</button>`;
+    + `<button class="ghost" type="button" data-sb="cmp"${SEL.size >= 2 && SEL.size <= CMP_MAX ? "" : " disabled"} title="2〜3体を選ぶと並べて比べられます">選んだ${SEL.size >= 2 && SEL.size <= CMP_MAX ? SEL.size + "体" : "2〜3体"}を比べる</button>`
+    + `<span class="sb-tag"><input id="sb-tag" maxlength="20" list="sb-tagl" placeholder="タグ名" aria-label="付けるタグ" autocomplete="off"><datalist id="sb-tagl">${[...new Set([...TAG_PRESETS, ...allTags().map(([t]) => t)])].map(t => `<option value="${esc(t)}">`).join("")}</datalist><button class="ghost" type="button" data-sb="tag"${SEL.size ? "" : " disabled"}>タグを付ける</button><button class="ghost" type="button" data-sb="untag"${SEL.size ? "" : " disabled"}>タグを外す</button></span>`;
 }
 function toggleSel(n){ if (SEL.has(n)) SEL.delete(n); else SEL.add(n); render(); }
 $("selmode").onclick = () => { selMode = !selMode; if (!selMode) SEL.clear(); render(); };
@@ -1541,6 +1585,12 @@ $("selbar").onclick = async e => {
   const a = e.target.dataset.sb; if (!a) return;
   if (a === "all"){ for (const n of lastRows) SEL.add(n); render(); return; }
   if (a === "none"){ SEL.clear(); render(); return; }
+  if (a === "tag" || a === "untag"){
+    const t = String($("sb-tag").value || "").normalize("NFKC").trim().slice(0, 20); if (!t){ $("sb-tag").focus(); return; }
+    const ns = [...SEL];
+    await mutate(() => { U.notes = U.notes || {}; for (const n of ns){ const g = {...(U.notes[n] || {})}; const s = new Set(g.tg || []); if (a === "tag") s.add(t); else s.delete(t); g.tg = [...s]; if (!g.tg.length) delete g.tg; U.notes[n] = g; } U.notes = sanitizeNotes(U.notes); }, `${ns.length}体${a === "tag" ? "に" : "から"}「${t}」を${a === "tag" ? "付けました" : "外しました"}`);
+    buildTagFilter(); render(); return;
+  }
   if (a === "cmp"){ if (SEL.size < 2 || SEL.size > CMP_MAX) return; CMP = [...SEL].slice(0, CMP_MAX); cmpSave(); openCmp(); return; }
   const ns = [...SEL]; if (!ns.length) return;
   const label = a === "own" ? "所持にしました" : a === "unown" ? "未所持にしました" : "作成済みにしました";
@@ -1549,7 +1599,7 @@ $("selbar").onclick = async e => {
 };
 function activeFilterCount(){
   let n = F.attr.size + F.nat.size + F.rar.size + F.tp.size;
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","bf"]) if (F[k]) n++;
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","bf","tag"]) if (F[k]) n++;
   return n;
 }
 function updateFilterBadge(){ const n = activeFilterCount(); $("fcount").hidden = !n; $("fcount").textContent = n; }
@@ -1617,6 +1667,7 @@ function renderHome(){
     return `<li data-set="${i}"><span class="t"><b>${esc(z.name)}</b><small>${n}パーティ${st ? "・" + esc(st.nm) : ""}</small></span></li>`;
   }).join("") || `<li class="muted">出撃セットはまだありません。「編成」タブで作れます。</li>`;
   renderHomeBf();
+  renderHomeExtra();
 }
 $("home-new").onclick = $("home-lim").onclick = e => { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); };
 $("home-sets").onclick = e => { const li = e.target.closest("li[data-set]"); if (!li) return; setIdx = Number(li.dataset.set) || 0; try { localStorage.setItem("galanthus-set", setIdx); } catch(err){} setView("team"); };
@@ -2935,7 +2986,7 @@ function openSheet(n){
       <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
       <div class="sh-nav"><button class="ghost" type="button" id="sh-prev" aria-label="前のキャラ" title="前のキャラ（←）">‹</button><button class="ghost" type="button" id="sh-next" aria-label="次のキャラ" title="次のキャラ（→）">›</button><button class="x" id="sh-close" aria-label="閉じる">×</button></div></div>
     <div class="sheet-b">
-      <div class="sh-tools"><button class="ghost sm" type="button" id="sh-cmp">${CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"}</button>${(CMP.includes(c.n) ? CMP.length >= 2 : CMP.length >= 1 && CMP.length < CMP_MAX) ? `<button class="ghost sm" type="button" id="sh-cmpgo">${CMP.includes(c.n) ? "" : "入れて"}比べる（${CMP.includes(c.n) ? CMP.length : CMP.length + 1}体）</button>` : ""}</div>
+      <div class="sh-tools">${canWrite ? `<button class="ghost sm" type="button" id="sh-fav" aria-pressed="false">☆ お気に入り</button>` : ""}<button class="ghost sm" type="button" id="sh-cmp">${CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"}</button>${(CMP.includes(c.n) ? CMP.length >= 2 : CMP.length >= 1 && CMP.length < CMP_MAX) ? `<button class="ghost sm" type="button" id="sh-cmpgo">${CMP.includes(c.n) ? "" : "入れて"}比べる（${CMP.includes(c.n) ? CMP.length : CMP.length + 1}体）</button>` : ""}</div>
       <div class="statlist">${STATS.map(([k,l])=>{const m=mOf(c,k); return `<span class="k">${l}</span><span class="pbar"><i style="width:${(m.pct*100).toFixed(1)}%"></i></span><span class="v">${esc(c[k])}</span><span class="p">${m.rank}位・${(m.pct*100).toFixed(1)}%</span><span class="g ${m.grade}">${m.grade}</span>`;}).join("")}</div>
       <div id="cropper" hidden></div>
       <div class="artbox" id="artbox"></div>
@@ -2953,6 +3004,7 @@ function openSheet(n){
   bindNote(c);
   showArt(n);
   gsRemember(n);
+  if ($("sh-fav")){ syncFavBtn(c); $("sh-fav").onclick = () => toggleFav(c); }
   $("sh-cmp").onclick = () => { cmpToggle(c.n, true); $("sh-cmp").textContent = CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"; toast(CMP.includes(c.n) ? `${c.nm}を比べるに入れました（${CMP.length}/${CMP_MAX}）` : `${c.nm}を比べるから外しました`); };
   if ($("sh-cmpgo")) $("sh-cmpgo").onclick = () => { if (!CMP.includes(c.n) && CMP.length < CMP_MAX){ CMP.push(c.n); cmpSave(); } closeSheet(); openCmp(); };
   if (!canWrite) return;
@@ -3451,7 +3503,9 @@ function noteHTML(c){
   return `<section class="note-sec"><h3>育成メモ</h3><div class="checks">`
     + `<label><input type="checkbox" class="mk" data-nf="b"${g.b ? " checked" : ""}> 開花済み</label>`
     + `<label><input type="checkbox" class="mk" data-nf="s"${g.s ? " checked" : ""}> 昇華済み</label>`
-    + `<label><input type="checkbox" class="mk" data-nf="e"${g.e ? " checked" : ""}> 専用装備★6進化済み（百花錬成できる）</label></div>`
+    + `<label><input type="checkbox" class="mk" data-nf="e"${g.e ? " checked" : ""}> 専用装備★6進化済み（百花錬成できる）</label>`
+    + `<label>スキルLv <select id="nt-sl" aria-label="スキルLv"><option value="">未記録</option>${[1,2,3,4,5].map(v => `<option value="${v}"${g.sl === v ? " selected" : ""}>${v}</option>`).join("")}</select></label></div>`
+    + `<div class="tagwrap">${tagBoxHTML(c)}</div>`
     + `<textarea id="nt-memo" maxlength="300" aria-label="育成メモ" placeholder="メモ（例：スキルLv5、錬成予定）">${esc(g.t || "")}</textarea></section>`;
 }
 function bindNote(c){
@@ -3459,6 +3513,8 @@ function bindNote(c){
   const save = fn => mutate(() => { U.notes = U.notes || {}; const g = {...(U.notes[c.n] || {})}; fn(g); U.notes[c.n] = g; U.notes = sanitizeNotes(U.notes); });
   sec.querySelectorAll("[data-nf]").forEach(b => b.onchange = () => save(g => { if (b.checked) g[b.dataset.nf] = 1; else delete g[b.dataset.nf]; }));
   $("nt-memo").onchange = e => save(g => { g.t = e.target.value; });
+  $("nt-sl").onchange = e => save(g => { const v = Number(e.target.value); if (v) g.sl = v; else delete g.sl; });
+  bindTagBox(c);
 }
 function closeSheet(){ $("sheet").hidden = true; $("scrim").hidden = true; openNo = null; if (artShown){ URL.revokeObjectURL(artShown); artShown = null; } }
 $("scrim").onclick = closeSheet;
@@ -3469,6 +3525,14 @@ document.addEventListener("keydown", e => {
   if (e.key==="Escape" && openNo!==null){ closeSheet(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (openNo !== null && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ e.preventDefault(); sheetStep(e.key === "ArrowLeft" ? -1 : 1); return; }
+  if (openNo !== null && (e.key === "c" || e.key === "f")){
+    const c = chars.find(x => x.n === openNo); if (!c) return; e.preventDefault();
+    if (e.key === "c"){ cmpToggle(c.n, true); const b = $("sh-cmp"); if (b) b.textContent = CMP.includes(c.n) ? "比べるから外す" : "比べるに入れる"; toast(CMP.includes(c.n) ? `${c.nm}を比べるに入れました（${CMP.length}/${CMP_MAX}）` : `${c.nm}を比べるから外しました`); }
+    else if (canWrite) toggleFav(c);
+    return;
+  }
+  if (openNo === null && /^[1-6]$/.test(e.key)){ e.preventDefault(); setView(["home","list","stats","mem","team","add"][Number(e.key) - 1]); return; }
+  if (e.key === "?"){ e.preventDefault(); openHelp(); return; }
   if (e.key === "/" && openNo === null){
     const id = view === "team" ? "ts-q" : view === "mem" ? "mq" : null;
     e.preventDefault();
@@ -3502,15 +3566,15 @@ let qat; $("qa").addEventListener("input", e => { clearTimeout(qat); qat = setTi
 $("f-ef").onchange = e => { F.ef = e.target.value; if (F.ef && sortKey !== "ef"){ sortKey = "ef"; sortDir = -1; savePrefs(); } if (!F.ef && sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); } buildEfFilter(); limit = 400; render(); };
 $("f-es").onchange = e => { F.es = e.target.value; limit = 400; render(); };
 $("f-ex").onchange = e => { F.ex = e.target.checked ? "1" : ""; limit = 400; render(); };
-for (const [id,key] of [["f-year","year"],["f-src","src"],["f-like","like"],["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"],["f-bf","bf"]])
+for (const [id,key] of [["f-year","year"],["f-src","src"],["f-like","like"],["f-own","own"],["f-made","made"],["f-grade","grade"],["f-grow","grow"],["f-nw","nw"],["f-cb","cb"],["f-bf","bf"],["f-tag","tag"]])
   $(id).addEventListener("change", e => { F[key] = e.target.value; limit=400; render(); });
 document.querySelectorAll(".seg.vmode button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; document.querySelectorAll(".seg.vmode button").forEach(x=>x.setAttribute("aria-pressed", x===b)); savePrefs(); render();
 });
 $("reset").onclick = () => {
   F.q=""; $("q").value=""; F.qa=""; $("qa").value=""; F.attr.clear(); F.nat.clear(); F.rar.clear(); F.tp.clear();
-  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf"]) F[k]="";
-  $("f-bf").value = "";
+  for (const k of ["year","src","like","own","made","grade","grow","nw","cb","ef","es","ex","bf","tag"]) F[k]="";
+  $("f-bf").value = ""; $("f-tag").value = "";
   if (sortKey === "ef"){ sortKey = "n"; sortDir = 1; savePrefs(); }
   buildEfFilter();
   ["f-own","f-made","f-grade","f-grow","f-nw","f-cb"].forEach(id=>$(id).value="");
@@ -3982,6 +4046,125 @@ $("cmp-x").onclick = closeCmp;
 $("cmp-clr").onclick = () => { CMP = []; cmpSave(); renderCmp(); };
 renderCmpBar();
 
+/* ===================== 所持状況・使い勝手 ===================== */
+/* --- 自分用タグ・お気に入り・スキルLv --- */
+const TAG_FAV = "お気に入り";
+const TAG_PRESETS = [TAG_FAV, "高難易度用", "育成待ち", "スキル上げ中", "周回用"];
+function allTags(){
+  const cnt = new Map();
+  for (const g of Object.values(U.notes || {})) for (const t of g.tg || []) cnt.set(t, (cnt.get(t) || 0) + 1);
+  return [...cnt.entries()].sort((a, b) => (b[0] === TAG_FAV) - (a[0] === TAG_FAV) || b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
+}
+function tagsOf(n){ return (U.notes?.[n]?.tg) || []; }
+function buildTagFilter(){
+  const el = $("f-tag"); if (!el) return;
+  const l = allTags(); if (F.tag && !l.some(([t]) => t === F.tag)) l.push([F.tag, 0]);
+  el.innerHTML = `<option value="">すべて</option><option value="*"${F.tag === "*" ? " selected" : ""}>タグあり</option>` + l.map(([t, n]) => `<option value="${esc(t)}"${F.tag === t ? " selected" : ""}>${esc(t)}（${n}）</option>`).join("");
+}
+function tagSave(n, fn, msg){
+  return mutate(() => {
+    U.notes = U.notes || {}; const g = {...(U.notes[n] || {})};
+    const s = new Set(g.tg || []); fn(s); g.tg = [...s];
+    if (!g.tg.length) delete g.tg;
+    U.notes[n] = g; U.notes = sanitizeNotes(U.notes);
+  }, msg).then(() => { buildTagFilter(); });
+}
+function tagBoxHTML(c){
+  const l = tagsOf(c.n);
+  const sug = [...new Set([...TAG_PRESETS, ...allTags().map(([t]) => t)])].filter(t => !l.includes(t));
+  return `<div class="tagbox"><span class="lbl">タグ</span><span class="tb-l">${l.map(t => `<button class="chip" type="button" aria-pressed="true" data-tdel="${esc(t)}" title="押すと外します">${t === TAG_FAV ? "★" : ""}${esc(t)} ×</button>`).join("") || `<span class="muted">なし</span>`}</span>`
+    + `<span class="tb-add"><input id="nt-tag" maxlength="20" list="nt-tagl" placeholder="タグを追加" aria-label="タグを追加" autocomplete="off"><datalist id="nt-tagl">${sug.map(t => `<option value="${esc(t)}">`).join("")}</datalist><button class="ghost sm" type="button" id="nt-tagadd">追加</button></span></div>`
+    + `<div class="tb-sug">${sug.slice(0, 6).map(t => `<button class="chip" type="button" data-tadd="${esc(t)}">＋${esc(t)}</button>`).join("")}</div>`;
+}
+function bindTagBox(c){
+  const sec = document.querySelector("#sheet .note-sec"); if (!sec) return;
+  const box = sec.querySelector(".tagwrap"); if (!box) return;
+  const redraw = () => { box.innerHTML = tagBoxHTML(c); bind(); syncFavBtn(c); };
+  const add = t => { t = String(t || "").normalize("NFKC").trim().slice(0, 20); if (!t) return; tagSave(c.n, s => s.add(t)).then(redraw); };
+  function bind(){
+    box.querySelectorAll("[data-tdel]").forEach(b => b.onclick = () => tagSave(c.n, s => s.delete(b.dataset.tdel)).then(redraw));
+    box.querySelectorAll("[data-tadd]").forEach(b => b.onclick = () => add(b.dataset.tadd));
+    const inp = box.querySelector("#nt-tag");
+    box.querySelector("#nt-tagadd").onclick = () => add(inp.value);
+    inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add(inp.value); } };
+  }
+  bind();
+}
+function syncFavBtn(c){ const b = $("sh-fav"); if (!b) return; const on = tagsOf(c.n).includes(TAG_FAV); b.textContent = on ? "★ お気に入り" : "☆ お気に入り"; b.setAttribute("aria-pressed", on); }
+function toggleFav(c){
+  const on = tagsOf(c.n).includes(TAG_FAV);
+  return tagSave(c.n, s => on ? s.delete(TAG_FAV) : s.add(TAG_FAV), on ? `${c.nm}をお気に入りから外しました` : `${c.nm}をお気に入りにしました`).then(() => {
+    syncFavBtn(c); const box = document.querySelector("#sheet .tagwrap"); if (box){ box.innerHTML = tagBoxHTML(c); bindTagBox(c); }
+  });
+}
+
+/* --- ホーム：最近見たキャラ・データ更新でかわったところ・バックアップのお知らせ --- */
+var CHG = [];
+const CHG_DAYS = 14;
+const CHG_FIELDS = [["nm", "名前"], ["a", "属性"], ["r", "レアリティ"], ["tp", "タイプ"], ["hp", "HP"], ["at", "攻撃力"], ["df", "防御力"], ["mv", "移動力"], ["src", "入手先"]];
+function diffMaster(m){
+  if (!MASTER.size) return [];
+  const out = [];
+  const nd = m.dj || {};
+  for (const c of m.cj.chars){
+    const o = MASTER.get(c.n); if (!o) continue;
+    const f = [];
+    const stat = CHG_FIELDS.filter(([k]) => ["hp","at","df","mv"].includes(k) && (o[k] ?? null) !== (c[k] ?? null));
+    if (stat.length) f.push("ステータス");
+    for (const [k, l] of CHG_FIELDS) if (!["hp","at","df","mv"].includes(k) && String(o[k] ?? "") !== String(c[k] ?? "")) f.push(l);
+    const a = DET[String(c.n)] || null, b = nd[String(c.n)] || null;
+    if (JSON.stringify(a?.sk || []) !== JSON.stringify(b?.sk || [])) f.push("スキル");
+    if (JSON.stringify(a?.ab || {}) !== JSON.stringify(b?.ab || {})) f.push("アビリティ");
+    if ((a?.eq || "") !== (b?.eq || "")) f.push("専用装備");
+    if (f.length) out.push({n: c.n, nm: c.nm, f});
+  }
+  return out;
+}
+async function saveChanges(list){
+  const now = Date.now();
+  const keep = CHG.filter(x => now - x.at < CHG_DAYS * 864e5);
+  const by = new Map(keep.map(x => [x.n, x]));
+  for (const x of list){ const p = by.get(x.n); by.set(x.n, {n: x.n, nm: x.nm, f: [...new Set([...(p ? p.f : []), ...x.f])], at: now}); }
+  CHG = [...by.values()].sort((a, b) => b.at - a.at);
+  try { await idb.put("kv", "changes", {list: CHG}); } catch(e){}
+}
+async function loadChanges(){
+  try {
+    const k = await idb.get("kv", "changes"); const now = Date.now();
+    CHG = k && Array.isArray(k.list) ? k.list.filter(x => x && isNo(x.n) && Number.isFinite(x.at) && now - x.at < CHG_DAYS * 864e5 && Array.isArray(x.f)).map(x => ({n: x.n, nm: vStr(x.nm, 80), f: x.f.map(v => vStr(v, 20)).slice(0, 10), at: x.at})) : [];
+  } catch(e){ CHG = []; }
+}
+function homeRow(c, sub){ return `<li data-n="${esc(c.n)}">${iconHTML(c)}<span class="t"><b>${esc(c.nm)}</b><small>${sub}</small></span></li>`; }
+function renderHomeExtra(){
+  const byNo = new Map(chars.map(c => [c.n, c]));
+  // 最近見たキャラ
+  const rec = gsRecent().map(n => byNo.get(n)).filter(Boolean);
+  $("home-rec").innerHTML = rec.map(c => homeRow(c, `<span class="attr ${esc(c.a)}">${esc(c.a)}</span> ${esc(c.r)} ${esc(c.tp || "")}${c.own ? "・所持" : ""}`)).join("") || `<li class="muted">キャラの詳細を開くと、ここに出ます。</li>`;
+  // データ更新でかわったところ
+  const nw = [...NEWSET].map(n => byNo.get(n)).filter(Boolean);
+  const ch = CHG.filter(x => byNo.has(x.n) && !NEWSET.has(x.n));
+  $("home-chg-p").hidden = !nw.length && !ch.length;
+  $("home-chg").innerHTML = nw.slice(0, 6).map(c => homeRow(c, `<span class="tag new">NEW</span> 新しく追加`)).join("")
+    + ch.slice(0, 10).map(x => homeRow(byNo.get(x.n), `修正：${esc(x.f.join("・"))}`)).join("");
+  // バックアップのお知らせ
+  let last = 0; try { last = Number(localStorage.getItem("galanthus-lastbk")) || 0; } catch(e){}
+  let snooze = 0; try { snooze = Number(localStorage.getItem("galanthus-bksnooze")) || 0; } catch(e){}
+  const hasData = Object.keys(U.own || {}).length + Object.keys(U.notes || {}).length + (U.teams || []).length > 0;
+  const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const need = canWrite && hasData && (days === null || days >= 30) && Date.now() > snooze;
+  $("home-bk").hidden = !need;
+  if (need) $("home-bk-t").textContent = days === null ? "所持状況などのバックアップをまだ書き出していません。" : `最後にバックアップを書き出してから${days}日たっています。`;
+}
+$("home-rec").onclick = $("home-chg").onclick = e => { const li = e.target.closest("li[data-n]"); if (li) openSheet(Number(li.dataset.n)); };
+$("home-bk-go").onclick = () => { setView("add"); setTimeout(() => $("backup").scrollIntoView({behavior: "smooth", block: "start"}), 50); };
+$("home-bk-x").onclick = () => { try { localStorage.setItem("galanthus-bksnooze", Date.now() + 7 * 864e5); } catch(e){} $("home-bk").hidden = true; };
+
+/* --- キーボード操作の一覧 --- */
+function openHelp(){ const d = $("kh"); if (!d.open){ if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); } }
+$("kh-x").onclick = () => { const d = $("kh"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); };
+$("kh").addEventListener("click", e => { if (e.target === $("kh")) $("kh-x").click(); });
+$("btn-kh").onclick = openHelp;
+
 /* ---------- CSV ---------- */
 function downloadBlob(filename, blob){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
@@ -4025,6 +4208,7 @@ function dataURLToBlob(u){
 $("art-export").onclick = () => exportArts().catch(() => { $("art-msg").textContent = "書き出せませんでした。"; });
 $("art-file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) importArts(f); };
 $("bk-export").onclick = async () => {
+  try { localStorage.setItem("galanthus-lastbk", Date.now()); } catch(e){}
   const icons = {}; const all = await idb.all("icons");
   for (const [n, b] of Object.entries(all)) if (b instanceof Blob) icons[n] = await blobToDataURL(b);
   // 自分の記録だけを書き出す（マスターの値は含めないので、後でマスターが直っても古い値で上書きしない）
@@ -4140,10 +4324,12 @@ async function checkRemote(manual){
     if (m.cj.rev !== rev) throw new Error("rev mismatch");
     if (MASTER.size && m.cj.chars.length < MASTER.size * 0.8) throw new Error("too few characters");
     const before = MASTER.size;
+    const chg = diffMaster(m);
     applyMaster(m, "GitHubから取得");                      // 画面に反映し
     await idb.put("kv", "remoteData", {chars: m.cj, details: m.dj, memories: {list: m.mem}, stages: {list: m.st}}).catch(()=>{});   // 問題がなければ保存
     await reconcileExtras();
     await trackNew(); showNewInfo();
+    if (chg.length) await saveChanges(chg);
     onData();
     const added = m.cj.chars.length - before;
     toast(added > 0 ? `キャラデータを更新しました（新キャラ${added}体）` : "キャラデータを最新版に更新しました");
@@ -4168,6 +4354,7 @@ async function checkRemote(manual){
   else if (BUNDLED) applyMaster(BUNDLED, "アプリ同梱");
   U = sanitizeU(saved);
   await trackNew().catch(()=>{}); showNewInfo();
+  await loadChanges();
   await reloadIcons();
   setTimeout(() => checkRemote(false), 800);
   if (!MASTER.size){
