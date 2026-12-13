@@ -719,7 +719,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
         <label class="sel themesel">見た目 <select id="theme-sel" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
         <button class="ghost" id="btn-csv">CSVで書き出し</button>
-        <button class="ghost" type="button" id="btn-kh" title="キーボード操作の一覧（?）" aria-label="キーボード操作の一覧">?</button>
+        <button class="ghost" type="button" id="btn-kh" title="キーボード操作の一覧（? キーでも開けます）">ショートカット一覧</button>
   </nav>
 
   <div id="status" class="state">
@@ -1008,7 +1008,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
   <div class="gs-out" id="gs-out" role="listbox" aria-label="検索結果"></div>
 </dialog>
 <dialog class="dlg kh" id="kh" aria-labelledby="kh-h">
-  <div class="dlg-h"><h2 id="kh-h">キーボード操作</h2><button class="x" type="button" id="kh-x" aria-label="閉じる">×</button></div>
+  <div class="dlg-h"><h2 id="kh-h">ショートカット一覧</h2><button class="x" type="button" id="kh-x" aria-label="閉じる">×</button></div>
   <table class="khs"><tbody>
     <tr><th><kbd>/</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd></th><td>まとめて探す（編成・メモリーのタブでは <kbd>/</kbd> でそのタブの検索）</td></tr>
     <tr><th><kbd>1</kbd>〜<kbd>6</kbd></th><td>ホーム・一覧・集計・メモリー・編成・登録と管理に切り替え</td></tr>
@@ -1017,7 +1017,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
     <tr><th><kbd>F</kbd></th><td>キャラ詳細でお気に入りの切り替え</td></tr>
     <tr><th><kbd>C</kbd></th><td>キャラ詳細で「比べる」に入れる・外す</td></tr>
     <tr><th><kbd>Esc</kbd></th><td>開いている画面を閉じる</td></tr>
-    <tr><th><kbd>?</kbd></th><td>この一覧を開く</td></tr>
+    <tr><th><kbd>?</kbd></th><td>このショートカット一覧を開く</td></tr>
   </tbody></table>
 </dialog>
 <dialog class="dlg cmp" id="cmp" aria-labelledby="cmp-h">
