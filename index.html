@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-pU6Xqv6OvxshK/PZmd/2PIONNd5LIcepJlhpu+iBcIo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-0sPBhp8Lsh/CwDS/hvONs9h7rv9g2hRW4+EfDTNHdiI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -739,6 +739,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
       <div class="panel"><div class="hp-h"><h2>出撃セット</h2><button class="ghost" type="button" id="home-sets-go">編成を開く</button></div><ul class="hl" id="home-sets"></ul></div>
       <div class="panel span2"><div class="hp-h"><h2>未所持の限定キャラ（期間限定・有償限定、コラボを除く・新しい順）</h2><button class="ghost" type="button" id="home-lim-go">一覧で見る</button></div><ul class="hl cols" id="home-lim"></ul></div>
     </div>
+    <p class="note" id="home-ver" style="margin:10px 2px 0;font-size:12px;color:var(--faint)"></p>
   </section>
   <section id="view-list" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -4268,7 +4269,13 @@ $("bk-file").onchange = async e => {
 
 /* ---------- キャラデータの更新（GitHubから最新版を取得） ---------- */
 const REMOTE = "https://raw.githubusercontent.com/shroudf-wq/galanthus-chara-db/main/data/";
-let DATA_REV = 0, DATA_FROM = "", BUNDLED = null;
+let DATA_REV = 0, DATA_FROM = "", DATA_UPD = "", DATA_N = 0, BUNDLED = null;
+let APP_LABEL = "Web版";
+function showVer(){
+  const d = `キャラデータ rev ${DATA_REV}（${DATA_UPD}時点・${DATA_N}体・${DATA_FROM}）`;
+  $("dataver").textContent = `${APP_LABEL}・${d}`;
+  const h = $("home-ver"); if (h) h.textContent = `今のバージョン：${APP_LABEL}・${d}`;
+}
 function applyMaster(m, from){
   if (typeof effCache !== "undefined") effCache.clear();
   if (typeof tfCache !== "undefined") tfCache.clear();
@@ -4276,8 +4283,8 @@ function applyMaster(m, from){
   if (m.st && m.st.length) STAGES = m.st;
   MASTER = new Map(m.cj.chars.map(c=>[c.n, c]));
   DET = m.dj || {};
-  DATA_REV = m.cj.rev; DATA_FROM = from;
-  $("dataver").textContent = `キャラデータ：${m.cj.updated || ""}時点・${m.cj.chars.length}体（${from}）`;
+  DATA_REV = m.cj.rev; DATA_FROM = from; DATA_UPD = m.cj.updated || ""; DATA_N = m.cj.chars.length;
+  showVer();
 }
 async function trackNew(){
   const cur = [...MASTER.keys()], now = Date.now();
@@ -4318,7 +4325,8 @@ async function checkRemote(manual){
     const m = sanitizeMaster(c, d, mj, sjr);              // 検証してから
     if (!m.mem.length) m.mem = MEM;
     if (!m.st.length) m.st = STAGES;
-    if (m.cj.rev !== rev) throw new Error("rev mismatch");
+    // GitHubは更新直後の数分、ファイルごとに古い版を返すことがある。今より新しければ取り込み、そうでなければ少し待ってもらう
+    if (m.cj.rev !== rev && m.cj.rev <= DATA_REV) throw new Error("pending");
     if (MASTER.size && m.cj.chars.length < MASTER.size * 0.8) throw new Error("too few characters");
     const before = MASTER.size;
     const chg = diffMaster(m);
@@ -4330,7 +4338,7 @@ async function checkRemote(manual){
     onData();
     const added = m.cj.chars.length - before;
     toast(added > 0 ? `キャラデータを更新しました（新キャラ${added}体）` : "キャラデータを最新版に更新しました");
-  } catch(e){ if (manual) toast("最新データを確認できませんでした。時間をおいてもう一度お試しください"); }
+  } catch(e){ if (manual) toast(e && e.message === "pending" ? "GitHubへの反映待ちです。数分おいてからもう一度お試しください" : "最新データを確認できませんでした。時間をおいてもう一度お試しください"); }
   finally { checking = false; if (btn){ btn.disabled = false; btn.textContent = "最新データを確認"; } }
 }
 
