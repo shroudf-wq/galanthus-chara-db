@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-3enZfja8Q41GLJtPy1AQ+QZQzLwxWcTb7CrC9N/9bEU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/PW7nJqKMePYJt/BIiNLuZ2BDzgdobQNVfBnAiMLSN4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -237,6 +237,32 @@ textarea#bulk{width:100%;min-height:140px;padding:8px;border:1px solid var(--lin
 .kv dt{color:var(--muted);font-size:12px}
 .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .blk h3{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500;margin:0 0 6px}
+.fn h3 small{font-weight:400;letter-spacing:0;margin-left:6px;color:var(--faint)}
+.fn-t{font-size:13px;line-height:1.75;white-space:pre-wrap}
+.fn-t.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.fn-more{margin-top:4px;font-size:12px;padding:2px 10px}
+.fn-src{margin-top:6px;font-size:11px;color:var(--faint);overflow-wrap:anywhere}
+.fn-src a{color:var(--faint)}
+.fn-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.fn-st{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.fn-st.ok{background:var(--accent-soft);color:var(--accent)}
+.fn-st.ed{background:#fde7c4;color:#8a5a00}
+.fe-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.fe-bar input[type=search]{flex:1;min-width:140px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit}
+.fe-wrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:var(--r)}
+.fe-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.fe-t th,.fe-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.fe-t thead th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-weight:500;z-index:1}
+.fe-t tbody tr{cursor:pointer}
+.fe-t tbody tr:hover{background:var(--accent-soft)}
+.fe-t td.ex{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.fe-t td.num{text-align:right;font-variant-numeric:tabular-nums}
+#fepanel{grid-column:1/-1}
+.fe-t th,.fe-t td:nth-child(-n+3){white-space:nowrap}
+#fe-body{overflow:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px}
+#fe-text{width:100%;min-height:260px;font:inherit;font-size:14px;line-height:1.75;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit;resize:vertical}
+.fe-meta{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.fe-meta a{color:var(--accent)}
 .skill{background:var(--sunk);border-radius:6px;padding:8px 10px;font-size:13px}
 .skill b{font-weight:700}
 .skill .rate{float:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
@@ -962,6 +988,13 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
         <div class="trow"><label class="sel">見た目 <select id="theme-sel2" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label></div>
       </div>
+      <div class="panel" id="fepanel">
+        <h2>花のこと（確認と修正）</h2>
+        <p class="note">キャラ詳細の「花のこと」に出る解説の一覧です。行を押すと全文を確認・修正できます。確認済みの印と直した本文はこの端末に保存され、バックアップにも入ります。「修正を書き出す」で、直した内容を反映したデータファイル（flowers.json）を書き出せます。</p>
+        <div class="fe-bar"><input type="search" id="fe-q" placeholder="花・キャラ・本文で絞り込み" aria-label="花のことを絞り込み"><label class="sel">状態 <select id="fe-st"><option value="">すべて</option><option value="no">未確認</option><option value="ok">確認済み</option><option value="ed">修正あり</option></select></label><button class="ghost" type="button" id="fe-export">修正を書き出す</button></div>
+        <div class="note" id="fe-sum"></div>
+        <div class="fe-wrap" id="fe-list"></div>
+      </div>
       <div class="panel" id="backup">
         <h2>バックアップ</h2>
         <p class="note">所持状況・作成済み・アイコン・自分で追加や編集した内容は、このブラウザの中にだけ保存されています。機種変更や別の端末で使うときは、ここで書き出したファイルを読み込んでください。ブラウザのデータを消すと失われるので、ときどき書き出しておくと安心です。</p>
@@ -1011,6 +1044,11 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
   <div class="dlg-h"><input class="gs-q" id="gs-q" type="search" placeholder="名前・スキル・アビリティ・メモリー・効果（例：なず、軽減）" autocomplete="off" aria-label="まとめて探す"><button class="x" type="button" id="gs-x" aria-label="閉じる">×</button></div>
   <div class="gs-out" id="gs-out" role="listbox" aria-label="検索結果"></div>
 </dialog>
+<dialog class="dlg fe" id="fe" aria-labelledby="fe-h">
+  <div class="dlg-h"><h2 id="fe-h">花のこと</h2><button class="x" type="button" id="fe-x" aria-label="閉じる">×</button></div>
+  <div id="fe-body"><div class="fe-meta" id="fe-meta"></div><textarea id="fe-text" aria-label="本文"></textarea>
+  <div class="actions"><button class="primary" type="button" id="fe-save">修正を保存</button><button class="ghost" type="button" id="fe-ok">確認済みにする</button><button class="ghost" type="button" id="fe-reset" hidden>元に戻す</button></div></div>
+</dialog>
 <dialog class="dlg kh" id="kh" aria-labelledby="kh-h">
   <div class="dlg-h"><h2 id="kh-h">ショートカット一覧</h2><button class="x" type="button" id="kh-x" aria-label="閉じる">×</button></div>
   <table class="khs"><tbody>
@@ -1048,6 +1086,48 @@ const TYPES = ["攻撃","支援","守護","妨害","回復","特殊"];
 const STAGE_RANK = s => /昇華.*開花/.test(s) ? 6 : /^(レアリティ)?昇華$/.test(s) ? 5 : /覚醒/.test(s) ? 4.5 : /開花/.test(s) ? 4 : /昇華/.test(s) ? 3 : /進化後|^進化$/.test(s) ? 2 : /進化前/.test(s) ? 1 : 0;
 let DET = {};              // No. -> スキル・アビリティなど
 function detOf(c){ return DET[String(c.n)] || null; }
+let FLW = {f: Object.create(null), c: Object.create(null)}, flCache = new Map();
+function flKey(c){ const o = FLW.c[c.n]; return typeof o === "string" ? o : (o ? null : BASE(c.nm)); }
+// 同じ花のキャラは番号の古い順に1本目・2本目…を当て、本数より多いぶんは番号から決めた1本（毎回同じ）を当てる
+function flNote(c){
+  if (flCache.has(c.n)) return flCache.get(c.n);
+  let r = null; const o = FLW.c[c.n];
+  if (o && typeof o === "object") r = Object.assign({id: "c" + c.n}, o);
+  else {
+    const key = flKey(c), l = key ? FLW.f[key] : null;
+    if (l && l.length){
+      const sib = [...MASTER.values()].filter(x => flKey(x) === key).sort((a, b) => (BASE(a.nm) === a.nm.trim() ? 0 : 1) - (BASE(b.nm) === b.nm.trim() ? 0 : 1) || a.n - b.n);
+      const i = Math.max(0, sib.findIndex(x => x.n === c.n));
+      let h = c.n >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+      const j = i < l.length ? i : h % l.length;
+      r = Object.assign({key, id: key + "#" + j}, l[j]);
+    }
+  }
+  flCache.set(c.n, r); return feApply(r);
+}
+function feApply(r){
+  if (!r) return r; const e = (U.fe || {})[r.id];
+  return e ? Object.assign({}, r, {orig: r.t, t: e.t || r.t, ed: !!e.t, ok: !!e.ok}) : r;
+}
+function feStatus(x){ return x.ed ? `<span class="fn-st ed">修正あり</span>` : x.ok ? `<span class="fn-st ok">確認済み</span>` : `<span class="fn-st">未確認</span>`; }
+function srcLabel(u){
+  try { const x = new URL(u); const w = x.hostname.match(/^(ja|en)\.wikipedia\.org$/);
+    if (w) return `Wikipedia${w[1] === "en" ? "（英語版）" : ""}「${decodeURIComponent(x.pathname.replace(/^\/wiki\//, "")).replace(/_/g, " ")}」`;
+    return x.hostname.replace(/^www\./, ""); } catch(e){ return u; }
+}
+function flHTML(c){
+  const x = flNote(c); if (!x) return "";
+  const head = x.k === "コラボ紹介" ? "コラボ元のこと" : "花のこと";
+  const sub = x.key && x.key !== BASE(c.nm) ? `${x.key}・${x.k || ""}` : (x.k || "");
+  return `<div class="blk fn"><h3>${head}${sub ? `<small>${esc(sub)}</small>` : ""}</h3><div class="fn-t clamp">${esc(x.t)}</div><div class="fn-act"><button class="ghost fn-more" type="button" aria-expanded="false">続きを読む</button><button class="ghost fn-more fn-ed" type="button" data-fe="${esc(x.id)}">確認・修正</button>${feStatus(x)}</div>` +
+    (x.s.length ? `<div class="fn-src">出典：${x.s.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(srcLabel(u))}</a>`).join("、")}</div>` : "") + `</div>`;
+}
+document.addEventListener("click", e => {
+  const ed = e.target.closest && e.target.closest(".fn-ed"); if (ed){ openFe(ed.dataset.fe); return; }
+  const b = e.target.closest && e.target.closest(".fn-more"); if (!b) return;
+  const t = b.parentElement.previousElementSibling; const open = t.classList.toggle("clamp") === false;
+  b.textContent = open ? "たたむ" : "続きを読む"; b.setAttribute("aria-expanded", String(open));
+});
 function stagesOf(det){
   if (!det || !det.ab || typeof det.ab !== "object") return [];
   return Object.entries(det.ab).filter(([,l]) => Array.isArray(l) && l.length && !l.every(x => /^(効果\d|なし)$/.test(x))).sort((a,b)=>STAGE_RANK(b[0])-STAGE_RANK(a[0]));
@@ -1184,7 +1264,28 @@ function sanitizeStages(list){
   }
   return out;
 }
-function sanitizeMaster(cj, dj, mj, sj){
+/* 花のこと：{f:{花の名前:[{k:切り口,t:本文,s:[出典URL]}]}, c:{キャラ番号:"花の名前" または {k,t,s}}} */
+function sanitizeFlNote(x){
+  if (!x || typeof x !== "object") return null;
+  const t = vStr(x.t, 4000).trim(); if (!t) return null;
+  const s = Array.isArray(x.s) ? x.s.slice(0, 8).map(u => vStr(u, 500)).filter(u => /^https:\/\/[^\s"'<>]+$/.test(u)) : [];
+  return {k: vStr(x.k, 40), t, s};
+}
+function sanitizeFlowers(fj){
+  const out = {f: Object.create(null), c: Object.create(null)};
+  if (!fj || typeof fj !== "object") return out;
+  if (fj.f && typeof fj.f === "object") for (const [k, v] of Object.entries(fj.f).slice(0, 5000)){
+    const key = vStr(k, 80); if (!key || !Array.isArray(v)) continue;
+    const l = v.slice(0, 8).map(sanitizeFlNote).filter(Boolean); if (l.length) out.f[key] = l;
+  }
+  if (fj.c && typeof fj.c === "object") for (const [k, v] of Object.entries(fj.c).slice(0, 20000)){
+    const n = vNum(k); if (!isNo(n)) continue;
+    if (typeof v === "string"){ const key = vStr(v, 80); if (key) out.c[n] = key; }
+    else { const x = sanitizeFlNote(v); if (x) out.c[n] = x; }
+  }
+  return out;
+}
+function sanitizeMaster(cj, dj, mj, sj, fj){
   if (!cj || typeof cj !== "object" || !Array.isArray(cj.chars)) throw new Error("bad master");
   const seen = new Set(), list = [];
   for (const c of cj.chars.slice(0, 20000)){ const x = sanitizeChar(c); if (x && !seen.has(x.n)){ seen.add(x.n); list.push(x); } }
@@ -1195,7 +1296,8 @@ function sanitizeMaster(cj, dj, mj, sj){
   const rev = Number.isSafeInteger(cj.rev) && cj.rev >= 0 && cj.rev < 1e6 ? cj.rev : 0;
   const mem = sanitizeMem(mj && mj.list);
   const st = sanitizeStages(sj && sj.list);
-  return {cj:{rev, updated:vStr(cj.updated, 20), chars:list}, dj:det, mem, st};
+  const fl = fj === undefined ? null : sanitizeFlowers(fj);
+  return {cj:{rev, updated:vStr(cj.updated, 20), chars:list}, dj:det, mem, st, fl};
 }
 function sanitizeMem(list){
   const out = [], seen = new Set();
@@ -1268,6 +1370,17 @@ function sanitizeFps(x){
     return {name: vStr(z.name, 30) || "条件", f, sk, sd: z.sd === -1 ? -1 : 1};
   });
 }
+// 花のことの確認・修正（この端末に保存）：{"花の名前#番号" または "c番号": {t:直した本文, ok:1(確認済み), at:時刻}}
+function sanitizeFe(x){
+  const o = {}; if (!x || typeof x !== "object" || Array.isArray(x)) return o;
+  for (const [k, v] of Object.entries(x).slice(0, 20000)){
+    const id = vStr(k, 100); if (!id || !v || typeof v !== "object") continue;
+    const e = {}; const t = vStr(v.t, 4000).trim(); if (t) e.t = t; if (v.ok) e.ok = 1;
+    const at = vNum(v.at); if (Number.isFinite(at)) e.at = at;
+    if (e.t || e.ok) o[id] = e;
+  }
+  return o;
+}
 function sanitizeU(x){
   const u = {own:{}, made:{}, ov:{}, extra:{}, del:{}, mown:{}, mmax:{}};
   if (!x || typeof x !== "object" || Array.isArray(x)) return u;
@@ -1277,6 +1390,7 @@ function sanitizeU(x){
   u.sets = sanitizeSets(x.sets);
   u.notes = sanitizeNotes(x.notes);
   u.fps = sanitizeFps(x.fps);
+  u.fe = sanitizeFe(x.fe);
   if (x.ov && typeof x.ov === "object" && !Array.isArray(x.ov))
     for (const [k, v] of Object.entries(x.ov)){ const n = vNum(k), o = sanitizeChar(v, true); if (isNo(n) && o && Object.keys(o).length) u.ov[n] = o; }
   if (x.extra && typeof x.extra === "object" && !Array.isArray(x.extra))
@@ -1286,7 +1400,7 @@ function sanitizeU(x){
 
 /* ---------- data（マスターはJSON、自分の記録はIndexedDB） ---------- */
 let MASTER = new Map();
-let U = {own:{}, made:{}, ov:{}, extra:{}, del:{}, mown:{}, mmax:{}, teams:[], sets:[], notes:{}, fps:[]};
+let U = {own:{}, made:{}, ov:{}, extra:{}, del:{}, mown:{}, mmax:{}, teams:[], sets:[], notes:{}, fps:[], fe:{}};
 const iconURL = {};
 const USER_FIELDS = ["own","made","ic"];
 const idb = (() => {
@@ -2918,6 +3032,7 @@ function measureWith(k,v){ // as if this new value were added to the set
   const arr = calc[k].slice(); arr.splice(lowerBound(arr,v),0,v); return measure(k,v,arr);
 }
 function setupAdd(){
+  renderFe();
   $("addfields").innerHTML = fieldsHTML("ad", {own:false});
   const upd = () => { const {c} = readFields("ad"); $("addpreview").innerHTML = previewHTML(c); };
   $("addform").oninput = upd; upd();
@@ -3071,6 +3186,7 @@ function detailHTML(c){
   const det = detOf(c);
   const prof = [["タイプ",c.tp],["品種",c.sp],["花言葉",det?.fl],["誕生花",bfText(c)],["誕生花の出典",bfSrcText(c)],["入手",c.srcD || c.src]].filter(([,v])=>v);
   let h = prof.length ? `<div class="blk"><dl class="kv">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>` : "";
+  h += flHTML(c);
   if (!det) return h + `<p class="note">スキル・アビリティはまだ登録されていません。</p>`;
   if (det.sk && det.sk.length) h += `<div class="blk"><h3>戦闘スキル</h3>${det.sk.map(s=>`<div class="skill" style="margin-bottom:6px"><span class="rate">${esc(lv5(s.r))}</span>${s.l?`<span class="tag">${esc(s.l)}</span> `:""}<b>${hl(s.n)}</b><div>${hl(s.d)}</div></div>`).join("")}</div>`;
   const st = stagesOf(det);
@@ -3634,6 +3750,63 @@ let tt; function toast(msg, btn, fn){
   if (btn && fn){ const b = document.createElement("button"); b.type = "button"; b.textContent = btn; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
   t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, btn ? 6000 : 2600);
 }
+
+/* ===================== 花のこと：確認と修正 ===================== */
+// 解説を1本ずつ並べる（id・花の名前・切り口・元の本文・出典・使っているキャラ）
+function feRows(){
+  const rows = [], users = new Map();
+  for (const c of MASTER.values()){ const x = flNote(c); if (!x) continue; if (!users.has(x.id)) users.set(x.id, []); users.get(x.id).push(c); }
+  for (const [key, l] of Object.entries(FLW.f)) l.forEach((x, j) => rows.push(feApply(Object.assign({id: key + "#" + j, key, j}, x))));
+  for (const [n, o] of Object.entries(FLW.c)) if (typeof o === "object"){ const c = MASTER.get(Number(n)); rows.push(feApply(Object.assign({id: "c" + n, key: c ? c.nm : "No." + n, j: 0}, o))); }
+  for (const r of rows) r.users = users.get(r.id) || [];
+  return rows;
+}
+let feCur = null;
+function renderFe(){
+  const box = $("fe-list"); if (!box) return;
+  const rows = feRows(), q = normKana($("fe-q").value || ""), st = $("fe-st").value;
+  const cnt = {all: rows.length, no: 0, ok: 0, ed: 0}; rows.forEach(r => cnt[r.ed ? "ed" : r.ok ? "ok" : "no"]++);
+  $("fe-sum").textContent = `全${cnt.all}本・未確認${cnt.no}・確認済み${cnt.ok}・修正あり${cnt.ed}`;
+  const hit = rows.filter(r => (!st || (st === "ed" ? r.ed : st === "ok" ? (r.ok && !r.ed) : (!r.ok && !r.ed))) && (!q || normKana(r.key + " " + r.k + " " + r.t + " " + r.users.map(c => c.nm).join(" ")).includes(q)));
+  box.innerHTML = `<table class="fe-t"><thead><tr><th>花</th><th>切り口</th><th>状態</th><th class="num">字数</th><th>キャラ</th><th>書き出し</th></tr></thead><tbody>` +
+    hit.map(r => `<tr data-fe="${esc(r.id)}"><td>${esc(r.key)}</td><td>${esc(r.k || "")}</td><td>${feStatus(r)}</td><td class="num">${r.t.length}</td><td class="num">${r.users.length}</td><td class="ex">${esc(r.t.slice(0, 40))}</td></tr>`).join("") +
+    `</tbody></table>` + (hit.length ? "" : `<p class="note" style="padding:8px">当てはまる解説はありません。</p>`);
+}
+function normKana(s){ return String(s).normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)); }
+function openFe(id){
+  const r = feRows().find(x => x.id === id); if (!r) return;
+  feCur = r;
+  $("fe-h").textContent = `${r.key}${r.k ? "・" + r.k : ""}`;
+  $("fe-text").value = r.t;
+  $("fe-meta").innerHTML = `${feStatus(r)}　<span id="fe-len">${r.t.length}</span>字・この解説が出るキャラ：${r.users.length ? r.users.map(c => esc(c.nm)).join("、") : "なし"}` +
+    (r.s.length ? `<br>出典：${r.s.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(srcLabel(u))}</a>`).join("、")}` : "") +
+    (r.ed ? `<br>元の本文から直してあります。「元に戻す」でデータの本文に戻せます。` : "");
+  $("fe-ok").textContent = r.ok ? "確認済みを外す" : "確認済みにする";
+  $("fe-reset").hidden = !r.ed;
+  const d = $("fe"); if (!d.open){ if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); }
+}
+async function feSave(fn, msg){
+  const id = feCur.id;
+  await mutate(() => { U.fe = U.fe || {}; const e = Object.assign({}, U.fe[id]); fn(e); e.at = Date.now(); if (e.t || e.ok) U.fe[id] = e; else delete U.fe[id]; });
+  flCache.clear(); renderFe(); if (openNo !== null && !$("sheet").hidden) openSheet(openNo);
+  toast(msg); openFe(id);
+}
+$("fe-text").oninput = () => { $("fe-len").textContent = $("fe-text").value.trim().length; };
+$("fe-x").onclick = () => $("fe").close();
+$("fe-save").onclick = () => { const t = $("fe-text").value.trim(); if (!t) return toast("本文が空です");
+  const orig = feCur.orig ?? feCur.t;
+  feSave(e => { if (t === orig) delete e.t; else e.t = t; e.ok = 1; }, "保存して確認済みにしました"); };
+$("fe-ok").onclick = () => feSave(e => { if (e.ok) delete e.ok; else e.ok = 1; }, feCur.ok ? "確認済みを外しました" : "確認済みにしました");
+$("fe-reset").onclick = () => feSave(e => { delete e.t; }, "元の本文に戻しました");
+$("fe-q").oninput = renderFe; $("fe-st").onchange = renderFe;
+$("fe-list").onclick = e => { const tr = e.target.closest("tr[data-fe]"); if (tr) openFe(tr.dataset.fe); };
+// 修正を反映した flowers.json を書き出す（データに取り込むときに使う）
+$("fe-export").onclick = () => {
+  const f = {}; for (const [key, l] of Object.entries(FLW.f)) f[key] = l.map((x, j) => { const e = (U.fe || {})[key + "#" + j]; return Object.assign({}, x, e && e.t ? {t: e.t} : {}); });
+  const c = {}; for (const [n, o] of Object.entries(FLW.c)){ const e = (U.fe || {})["c" + n]; c[n] = typeof o === "object" && e && e.t ? Object.assign({}, o, {t: e.t}) : o; }
+  const fe = {}; for (const [id, e] of Object.entries(U.fe || {})) fe[id] = {ok: !!e.ok, edited: !!e.t, at: e.at ? new Date(e.at).toISOString() : ""};
+  downloadBlob(`galanthus_flowers_${new Date().toISOString().slice(0,10)}.json`, new Blob([JSON.stringify({f, c, review: fe}, null, 1)], {type: "application/json"}));
+};
 
 /* ===================== 誕生花 ===================== */
 // 4つの一覧を合わせたもの（どれか1つに載っていれば採用）。数字は出典の番号（ビット）：1 Wikipedia「誕生花」、2 ブルーミングスケープ、4 monokotoba、8 おりがみジャパン
@@ -4215,14 +4388,14 @@ $("bk-export").onclick = async () => {
   // 自分の記録だけを書き出す（マスターの値は含めないので、後でマスターが直っても古い値で上書きしない）
   const data = {app:"galanthus", v:2, rev:DATA_REV, exportedAt:new Date().toISOString(),
     own: Object.keys(U.own).map(Number), made: Object.keys(U.made).map(Number), del: Object.keys(U.del).map(Number),
-    mown: Object.keys(U.mown||{}).map(Number), mmax: Object.keys(U.mmax||{}).map(Number), teams: U.teams || [], sets: U.sets || [], notes: U.notes || {}, fps: U.fps || [],
+    mown: Object.keys(U.mown||{}).map(Number), mmax: Object.keys(U.mmax||{}).map(Number), teams: U.teams || [], sets: U.sets || [], notes: U.notes || {}, fps: U.fps || [], fe: U.fe || {},
     ov: U.ov, extra: U.extra, icons};
   downloadBlob(`galanthus_backup_${new Date().toISOString().slice(0,10)}.json`, new Blob([JSON.stringify(data)], {type:"application/json"}));
   $("bk-msg").textContent = `書き出しました（所持${Object.keys(U.own).length}体・作成済み${Object.keys(U.made).length}体・アイコン${Object.keys(icons).length}枚）。`;
 };
 function parseBackup(data){
   if (!data || typeof data !== "object" || data.app !== "galanthus") throw new Error("not galanthus");
-  const nu = {own: noMap(data.own), made: noMap(data.made), del: noMap(data.del), ov:{}, extra:{}, mown: noMap(data.mown), mmax: noMap(data.mmax), teams: migrateRS(sanitizeTeams(data.teams), data.rs), sets: sanitizeSets(data.sets), notes: sanitizeNotes(data.notes), fps: sanitizeFps(data.fps)};
+  const nu = {own: noMap(data.own), made: noMap(data.made), del: noMap(data.del), ov:{}, extra:{}, mown: noMap(data.mown), mmax: noMap(data.mmax), teams: migrateRS(sanitizeTeams(data.teams), data.rs), sets: sanitizeSets(data.sets), notes: sanitizeNotes(data.notes), fps: sanitizeFps(data.fps), fe: sanitizeFe(data.fe)};
   if (data.ov || data.extra){ const x = sanitizeU(data); nu.ov = x.ov; nu.extra = x.extra; }
   else if (Array.isArray(data.chars)){
     // 古い形式（全キャラ入り）：マスターで空欄の項目だけ補い、マスターの値は上書きしない
@@ -4286,6 +4459,8 @@ function applyMaster(m, from){
   if (m.st && m.st.length) STAGES = m.st;
   MASTER = new Map(m.cj.chars.map(c=>[c.n, c]));
   DET = m.dj || {};
+  if (m.fl) FLW = m.fl; else if (BUNDLED && BUNDLED.fl) FLW = BUNDLED.fl;
+  flCache.clear();
   DATA_REV = m.cj.rev; DATA_FROM = from; DATA_UPD = m.cj.updated || ""; DATA_N = m.cj.chars.length;
   showVer();
 }
@@ -4324,17 +4499,18 @@ async function checkRemote(manual){
       else if (manual) toast("キャラデータは最新です");
       return;
     }
-    const [c, d, mj, sjr] = await Promise.all([getJSON(REMOTE + "chars.json?r=" + rev), getJSON(REMOTE + "details.json?r=" + rev), getJSON(REMOTE + "memories.json?r=" + rev).catch(() => null), getJSON(REMOTE + "stages.json?r=" + rev).catch(() => null)]);
-    const m = sanitizeMaster(c, d, mj, sjr);              // 検証してから
+    const [c, d, mj, sjr, fjr] = await Promise.all([getJSON(REMOTE + "chars.json?r=" + rev), getJSON(REMOTE + "details.json?r=" + rev), getJSON(REMOTE + "memories.json?r=" + rev).catch(() => null), getJSON(REMOTE + "stages.json?r=" + rev).catch(() => null), getJSON(REMOTE + "flowers.json?r=" + rev).catch(() => null)]);
+    const m = sanitizeMaster(c, d, mj, sjr, fjr);              // 検証してから
     if (!m.mem.length) m.mem = MEM;
     if (!m.st.length) m.st = STAGES;
+    if (!fjr) m.fl = null;
     // GitHubは更新直後の数分、ファイルごとに古い版を返すことがある。今より新しければ取り込み、そうでなければ少し待ってもらう
     if (m.cj.rev !== rev && m.cj.rev <= DATA_REV) throw new Error("pending");
     if (MASTER.size && m.cj.chars.length < MASTER.size * 0.8) throw new Error("too few characters");
     const before = MASTER.size;
     const chg = diffMaster(m);
     applyMaster(m, "GitHubから取得");                      // 画面に反映し
-    await idb.put("kv", "remoteData", {chars: m.cj, details: m.dj, memories: {list: m.mem}, stages: {list: m.st}}).catch(()=>{});   // 問題がなければ保存
+    await idb.put("kv", "remoteData", {chars: m.cj, details: m.dj, memories: {list: m.mem}, stages: {list: m.st}, flowers: fjr || null}).catch(()=>{});   // 問題がなければ保存
     await reconcileExtras();
     await trackNew(); showNewInfo();
     if (chg.length) await saveChanges(chg);
@@ -4347,17 +4523,18 @@ async function checkRemote(manual){
 
 (async () => {
   db = true;
-  const [c, d, saved, cached, mj, sj] = await Promise.all([
+  const [c, d, saved, cached, mj, sj, fj] = await Promise.all([
     getJSON("data/chars.json").catch(()=>null),
     getJSON("data/details.json").catch(()=>({})),
     idb.get("kv","user").catch(()=>null),
     idb.get("kv","remoteData").catch(()=>null),
     getJSON("data/memories.json").catch(()=>null),
     getJSON("data/stages.json").catch(()=>null),
+    getJSON("data/flowers.json").catch(()=>null),
   ]);
-  try { if (c) BUNDLED = sanitizeMaster(c, d, mj, sj); } catch(e){ BUNDLED = null; }
+  try { if (c) BUNDLED = sanitizeMaster(c, d, mj, sj, fj); } catch(e){ BUNDLED = null; }
   let remote = null;
-  try { if (cached){ remote = sanitizeMaster(cached.chars, cached.details, cached.memories, cached.stages); if (!remote.mem.length && BUNDLED) remote.mem = BUNDLED.mem; if (!remote.st.length && BUNDLED) remote.st = BUNDLED.st; } } catch(e){ idb.del("kv","remoteData").catch(()=>{}); }
+  try { if (cached){ remote = sanitizeMaster(cached.chars, cached.details, cached.memories, cached.stages, cached.flowers || null); if (!cached.flowers) remote.fl = null; if (!remote.mem.length && BUNDLED) remote.mem = BUNDLED.mem; if (!remote.st.length && BUNDLED) remote.st = BUNDLED.st; } } catch(e){ idb.del("kv","remoteData").catch(()=>{}); }
   if (remote && (!BUNDLED || remote.cj.rev > BUNDLED.cj.rev)) applyMaster(remote, "GitHubから取得");
   else if (BUNDLED) applyMaster(BUNDLED, "アプリ同梱");
   U = sanitizeU(saved);
@@ -4381,7 +4558,7 @@ async function checkRemote(manual){
   }
 })();
 /* ---------- Android版：新しいバージョンのお知らせ（自動で入れ替えはしない） ---------- */
-const APP_VER = "1.20.1";
+const APP_VER = "1.21.0";
 function verCmp(a, b){ const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++){ if (x[i] !== y[i]) return x[i] - y[i]; } return 0; }
 async function checkAppUpdate(){
   try {
