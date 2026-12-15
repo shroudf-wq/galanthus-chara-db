@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/48mOWE/u72lcUeevfLkD/GQmF037lGAVWsa0c4AoBM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4EGnTaeXB9n6DaRXlEaJs7KiV93n95LKyzqVyi4SRvA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -669,6 +669,25 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
 .cmp-add input{padding:5px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit;min-width:220px}
 .cmp-res{display:flex;flex-wrap:wrap;gap:6px}
 .sh-tools{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 8px}
+/* キャラ詳細：全画面（data-detail="full"） */
+.sh-back{display:none}
+:root[data-detail="full"] .scrim{display:none}
+:root[data-detail="full"] .sheet{left:0;width:100%;border-left:0;border-radius:0;box-shadow:none;background:var(--bg);padding-left:env(safe-area-inset-left,0px);animation:none}
+:root[data-detail="full"] .sheet-h{align-items:center;gap:14px;background:var(--surface);padding:12px max(18px,calc((100% - 1200px) / 2))}
+:root[data-detail="full"] .sheet-h > .sh-top{flex:1;align-items:center}
+:root[data-detail="full"] .sh-back{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:40px;white-space:nowrap}
+:root[data-detail="full"] #sh-close{display:none}
+:root[data-detail="full"] .sh-nav button{min-width:44px;min-height:40px}
+:root[data-detail="full"] .sheet-h h2{font-size:26px}
+:root[data-detail="full"] .sheet-b{padding:20px max(18px,calc((100% - 1200px) / 2)) 40px}
+:root[data-detail="full"] .sh-tools{margin:0 6px 0 0;flex-wrap:wrap}
+:root[data-detail="full"] .sh-nav .sh-tools button{font-size:13px;min-width:0;padding:4px 12px}
+.sh-cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.sh-l{flex:1 1 340px;max-width:400px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.sh-r{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.sh-l > .statlist,.sh-cols .blk,.sh-cols .note-sec,.sh-cols #edform,.sh-cols .wiki{background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);padding:14px 16px}
+@media (max-width:900px){ .sh-l{max-width:none} }
+@media (max-width:640px){ :root[data-detail="full"] .sheet-h{flex-wrap:wrap;padding:10px 12px} :root[data-detail="full"] .sh-back{order:-1} :root[data-detail="full"] .sheet-h h2{font-size:21px} :root[data-detail="full"] .sheet-b{padding:14px 12px 32px} }
 @media (max-width:720px){
   dialog.dlg{width:100%;max-width:100%;max-height:100dvh;height:100dvh;margin:0;border-radius:0;border:0}
   nav.tabs button.gsbtn kbd{display:none}
@@ -965,6 +984,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
         <h2>見た目</h2>
         <p class="note">ホームは常に最初に表示します。画面の色と詰め具合を選べます（この端末に保存）。「端末に合わせる」は、端末がダークモードならダーク、それ以外は図鑑風になります。A は左にメニューを置いて表で探す形、C は藤色で図鑑を眺める形、D は若葉色のカードの形です。「国の色」を選ぶと、どの見た目にもその国のイメージの色が重なります（ダークでは強調色だけ変わります）。</p>
         <div class="trow"><label class="sel">見た目 <select id="theme-sel2" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
+        <label class="sel">キャラ詳細 <select id="detail-sel" aria-label="キャラ詳細の出し方"><option value="full">全画面で開く</option><option value="side">横に出す</option></select></label>
         <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label></div>
       </div>
       <div class="panel" id="backup">
@@ -1707,6 +1727,12 @@ DARKQ.addEventListener?.("change", applyTheme);
 $("theme-sel").onchange = $("theme-sel2").onchange = e => { THEME = e.target.value; try { localStorage.setItem("galanthus-theme", THEME); } catch(err){} applyTheme(); };
 $("nat-sel").onchange = $("nat-sel2").onchange = e => { NAT = NATS_C.includes(e.target.value) ? e.target.value : ""; try { localStorage.setItem("galanthus-nat", NAT); } catch(err){} applyTheme(); };
 applyTheme();
+/* --- キャラ詳細の出し方（全画面／横）：端末ごとに保存 --- */
+let DETAIL = "full";
+try { const t = localStorage.getItem("galanthus-detail"); if (t === "full" || t === "side") DETAIL = t; } catch(e){}
+function applyDetail(){ document.documentElement.setAttribute("data-detail", DETAIL); $("detail-sel").value = DETAIL; }
+$("detail-sel").onchange = e => { DETAIL = e.target.value === "side" ? "side" : "full"; try { localStorage.setItem("galanthus-detail", DETAIL); } catch(err){} applyDetail(); if (openNo !== null) openSheet(openNo); };
+applyDetail();
 /* --- ホーム --- */
 function renderHome(){
   const total = chars.length, own = chars.filter(c => c.own).length;
@@ -3043,7 +3069,7 @@ function openSheet(n){
   const s = $("sheet");
   s.dataset.at = ATTRS.includes(c.a) ? c.a : "";
   s.innerHTML = `
-    <div class="sheet-h"><div class="sh-top">
+    <div class="sheet-h"><button class="ghost sh-back" type="button" id="sh-back" title="戻る（Esc）">← 戻る</button><div class="sh-top">
       <div class="icbtns">${iconHTML(c,"lg")}${assets && canWrite ? `<button class="linkbtn" id="ic-set" type="button">${c.ic?"変更":"アイコン設定"}</button>${c.ic?`<button class="linkbtn del" id="ic-del" type="button">削除</button>`:""}` : ""}</div>
       <div style="min-width:0"><h2 id="sh-name">${esc(c.nm)}</h2>
       <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
@@ -3060,7 +3086,15 @@ function openSheet(n){
         <div id="ed-confirm"></div></form>` : `<p class="note">閲覧のみです。</p>`}
     </div>`;
   s.hidden = false; $("scrim").hidden = false;
-  $("sh-close").onclick = closeSheet;
+  if (DETAIL === "full"){
+    const b = s.querySelector(".sheet-b"), L = document.createElement("div"), R = document.createElement("div"), C = document.createElement("div");
+    C.className = "sh-cols"; L.className = "sh-l"; R.className = "sh-r";
+    for (const el of [...b.children]){ if (el.classList.contains("sh-tools")) continue; ((el.matches(".statlist, #cropper, #artbox, .prof")) ? L : R).appendChild(el); }
+    C.append(L, R); b.appendChild(C);
+    const tools = b.querySelector(".sh-tools"); if (tools) s.querySelector(".sh-nav").prepend(tools);
+    if (!sheetHist && !popSkip){ try { history.pushState({gsheet: 1}, ""); sheetHist = true; } catch(e){} }
+  }
+  $("sh-close").onclick = closeSheet; $("sh-back").onclick = closeSheet;
   $("sh-prev").onclick = () => sheetStep(-1); $("sh-next").onclick = () => sheetStep(1);
   const order = sheetOrder(); const at = order.indexOf(n);
   $("sh-prev").disabled = at <= 0; $("sh-next").disabled = at < 0 || at >= order.length - 1;
@@ -3132,7 +3166,7 @@ function lv5(r){
 function detailHTML(c){
   const det = detOf(c);
   const prof = [["タイプ",c.tp],["品種",c.sp],["花言葉",det?.fl],["誕生花",bfText(c)],["誕生花の出典",bfSrcText(c)],["入手",c.srcD || c.src]].filter(([,v])=>v);
-  let h = prof.length ? `<div class="blk"><dl class="kv">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>` : "";
+  let h = prof.length ? `<div class="blk prof"><dl class="kv">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>` : "";
   h += flHTML(c);
   if (!det) return h + `<p class="note">スキル・アビリティはまだ登録されていません。</p>`;
   if (det.sk && det.sk.length) h += `<div class="blk"><h3>戦闘スキル</h3>${det.sk.map(s=>`<div class="skill" style="margin-bottom:6px"><span class="rate">${esc(lv5(s.r))}</span>${s.l?`<span class="tag">${esc(s.l)}</span> `:""}<b>${hl(s.n)}</b><div>${hl(s.d)}</div></div>`).join("")}</div>`;
@@ -3143,7 +3177,7 @@ function detailHTML(c){
       rest.map(([s,l])=>`<details class="st"><summary>${esc(s)}</summary><ul class="ab">${l.map(abLine).join("")}</ul></details>`).join("") + `</div>`;
   }
   if (det.eq) h += `<div class="blk"><h3>専用装備効果</h3><div style="font-size:13px">${hl(det.eq)}</div></div>`;
-  if (det.url) h += `<div><a href="${esc(det.url)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent)">wikiのキャラページを開く</a></div>`;
+  if (det.url) h += `<div class="wiki"><a href="${esc(det.url)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent)">wikiのキャラページを開く</a></div>`;
   return h;
 }
 /* ---------- icons ---------- */
@@ -3580,7 +3614,10 @@ function bindNote(c){
   $("nt-sl").onchange = e => save(g => { const v = Number(e.target.value); if (v) g.sl = v; else delete g.sl; });
   bindTagBox(c);
 }
-function closeSheet(){ $("sheet").hidden = true; $("scrim").hidden = true; openNo = null; if (artShown){ URL.revokeObjectURL(artShown); artShown = null; } }
+let sheetHist = false, popSkip = false;   // 全画面のとき、戻る操作（Androidの戻る・ブラウザの戻る）で閉じられるように履歴を1つ積む
+function closeSheet(){ $("sheet").hidden = true; $("scrim").hidden = true; openNo = null; if (artShown){ URL.revokeObjectURL(artShown); artShown = null; }
+  if (sheetHist){ sheetHist = false; popSkip = true; try { history.back(); } catch(e){ popSkip = false; } } }
+addEventListener("popstate", () => { if (popSkip){ popSkip = false; if (openNo !== null && DETAIL === "full"){ try { history.pushState({gsheet: 1}, ""); sheetHist = true; } catch(e){} } return; } if (sheetHist){ sheetHist = false; if (openNo !== null) closeSheet(); } });
 $("scrim").onclick = closeSheet;
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")){ e.preventDefault(); if ($("gs").open) gsClose(); else gsOpen(); return; }
