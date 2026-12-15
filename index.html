@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4EGnTaeXB9n6DaRXlEaJs7KiV93n95LKyzqVyi4SRvA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FdH2aI0IXep9EPmYaDouLB1/50vcazvWUE8jqvrXYPc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -669,25 +669,65 @@ dialog.cmp{width:min(1180px,calc(100% - 20px))}
 .cmp-add input{padding:5px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg);color:inherit;min-width:220px}
 .cmp-res{display:flex;flex-wrap:wrap;gap:6px}
 .sh-tools{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 8px}
-/* キャラ詳細：全画面（data-detail="full"） */
+/* ===== キャラ詳細：全画面（data-detail="full"）。PCは図鑑の見開き（data-lay="book"）、スマホはタブ（data-lay="tabs"） ===== */
 .sh-back{display:none}
 :root[data-detail="full"] .scrim{display:none}
 :root[data-detail="full"] .sheet{left:0;width:100%;border-left:0;border-radius:0;box-shadow:none;background:var(--bg);padding-left:env(safe-area-inset-left,0px);animation:none}
-:root[data-detail="full"] .sheet-h{align-items:center;gap:14px;background:var(--surface);padding:12px max(18px,calc((100% - 1200px) / 2))}
-:root[data-detail="full"] .sheet-h > .sh-top{flex:1;align-items:center}
+:root[data-detail="full"] .sheet::before{display:none}
 :root[data-detail="full"] .sh-back{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:40px;white-space:nowrap}
 :root[data-detail="full"] #sh-close{display:none}
+:root[data-detail="full"] .sh-nav{flex-wrap:wrap;justify-content:flex-end}
 :root[data-detail="full"] .sh-nav button{min-width:44px;min-height:40px}
-:root[data-detail="full"] .sheet-h h2{font-size:26px}
-:root[data-detail="full"] .sheet-b{padding:20px max(18px,calc((100% - 1200px) / 2)) 40px}
 :root[data-detail="full"] .sh-tools{margin:0 6px 0 0;flex-wrap:wrap}
 :root[data-detail="full"] .sh-nav .sh-tools button{font-size:13px;min-width:0;padding:4px 12px}
-.sh-cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
-.sh-l{flex:1 1 340px;max-width:400px;min-width:0;display:flex;flex-direction:column;gap:16px}
-.sh-r{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
-.sh-l > .statlist,.sh-cols .blk,.sh-cols .note-sec,.sh-cols #edform,.sh-cols .wiki{background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);padding:14px 16px}
-@media (max-width:900px){ .sh-l{max-width:none} }
-@media (max-width:640px){ :root[data-detail="full"] .sheet-h{flex-wrap:wrap;padding:10px 12px} :root[data-detail="full"] .sh-back{order:-1} :root[data-detail="full"] .sheet-h h2{font-size:21px} :root[data-detail="full"] .sheet-b{padding:14px 12px 32px} }
+.sheet[data-lay="book"]{--bk-bg:var(--deep,#3b2a1e);--bk-fg:var(--deep-fg,#f4ecdb);--bk-sub:var(--deep-sub,#d9c79f);--bk-line:var(--deep-sub,#d9c79f)}
+:root[data-theme="zukan"]:not([data-nat]) .sheet[data-lay="book"]{--bk-line:#b8964f}
+:root[data-theme="dark"] .sheet[data-lay="book"]{--bk-bg:var(--sunk);--bk-fg:var(--fg);--bk-sub:var(--muted);--bk-line:var(--line-strong)}
+.sheet[data-lay="book"] .sheet-h{background:var(--bk-bg);color:var(--bk-fg);border-bottom:0;align-items:center;padding:10px max(18px,calc((100% - 1200px) / 2))}
+.sheet[data-lay="book"] .sheet-h .ghost{color:var(--bk-fg);border-color:var(--bk-line);background:transparent}
+.sheet[data-lay="book"] .sheet-h .ghost[aria-pressed="true"]{background:var(--bk-fg);color:var(--bk-bg)}
+.sheet[data-lay="book"] .sheet-b{padding:0 0 40px;gap:0}
+.sh-hero{flex:none;position:relative;overflow:hidden;background:var(--bk-bg);color:var(--bk-fg);border-bottom:3px solid var(--bk-line);padding:6px max(18px,calc((100% - 1200px) / 2)) 28px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+.sh-hero::before{content:attr(data-at);position:absolute;right:-24px;top:-10px;font-family:var(--f-display);font-size:360px;line-height:1;opacity:.24;pointer-events:none;color:var(--at-c,transparent)}
+.sh-hero[data-at="斬"]{--at-c:var(--at-slash)}.sh-hero[data-at="打"]{--at-c:var(--at-blunt)}.sh-hero[data-at="突"]{--at-c:var(--at-pierce)}.sh-hero[data-at="魔"]{--at-c:var(--at-magic)}.sh-hero[data-at="夢"]{--at-c:var(--at-dream)}
+.sh-hero > *{position:relative}
+.sh-hart{flex:none;width:240px}
+.sh-hart:has(.artbox:empty){display:none}
+.sh-hart:not(:has(img)){width:auto}
+.sh-hero .artbox img{max-height:340px;border:2px solid var(--bk-line);box-shadow:none}
+.sh-hinfo{flex:1;min-width:300px;display:flex;flex-direction:column;gap:16px}
+.sh-hero .sh-top{align-items:center;gap:16px}
+.sh-hero h2{font-family:var(--f-display);font-size:44px;line-height:1.15;margin:0}
+.sh-hero .meta{color:var(--bk-sub);font-size:13px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sh-hero .meta .attr{background:var(--bk-fg);border-radius:4px}
+.sh-hero .linkbtn{color:var(--bk-sub)}
+.sh-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--bk-line);border:1px solid var(--bk-line);border-radius:10px;overflow:hidden}
+.sh-kpi > div{background:var(--bk-bg);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sh-kpi .k{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--bk-sub)}
+.sh-kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+.sh-kpi small{font-size:11px;color:var(--bk-sub)}
+.sh-book{flex:none;max-width:1200px;width:calc(100% - 36px);margin:28px auto 0;display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 0 var(--line)}
+.sh-page{flex:1 1 420px;min-width:0;padding:26px 30px;display:flex;flex-direction:column;gap:24px}
+.sh-page + .sh-page{border-left:2px solid var(--line)}
+.sh-book .blk h3,.sh-book .note-sec h3{font-family:var(--f-display);font-size:19px;letter-spacing:.02em;color:var(--fg);font-weight:700;border-bottom:1px solid var(--line-strong);padding-bottom:6px;margin:0 0 10px}
+.sh-book .fn-t{font-size:14px;line-height:1.9}
+.sh-book .fn-t.clamp{-webkit-line-clamp:6;line-clamp:6}
+.sheet[data-lay="book"] .sheet-b > #edform,.sheet[data-lay="book"] .sheet-b > p.note{max-width:1200px;width:calc(100% - 36px);margin:20px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+@media (max-width:960px){ .sh-kpi{grid-template-columns:repeat(3,minmax(0,1fr))} .sh-page + .sh-page{border-left:0;border-top:2px solid var(--line)} .sh-hero h2{font-size:34px} }
+.sheet[data-lay="tabs"] .sheet-h{flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px 0;background:var(--surface)}
+.sheet[data-lay="tabs"] .sh-top{flex:1 1 200px;align-items:center;gap:10px}
+.sheet[data-lay="tabs"] .ic.lg{width:48px;height:48px;font-size:19px;border-radius:10px}
+.sheet[data-lay="tabs"] .sheet-h h2{font-size:18px}
+.sheet[data-lay="tabs"] .sh-back{padding:0 10px}
+.sheet[data-lay="tabs"] .sh-back .bk-t{display:none}
+.sheet[data-lay="tabs"] .sh-nav{flex:1 0 100%}
+.sh-tabbar{flex:1 0 100%;display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 4px}
+.sh-tabbar button{flex:none;border:0;background:none;padding:8px 12px;min-height:44px;font:inherit;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.sh-tabbar button[aria-selected="true"]{color:var(--fg);font-weight:700;border-bottom-color:var(--accent)}
+.sheet[data-lay="tabs"] .sheet-b{padding:14px 12px 32px}
+.sh-tab{display:flex;flex-direction:column;gap:14px}
+.sh-tab[hidden]{display:none}
+.sh-tab > .statlist,.sh-tab > .blk,.sh-tab > .note-sec,.sh-tab > #edform,.sh-tab > .wiki{background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);padding:12px 14px}
 @media (max-width:720px){
   dialog.dlg{width:100%;max-width:100%;max-height:100dvh;height:100dvh;margin:0;border-radius:0;border:0}
   nav.tabs button.gsbtn kbd{display:none}
@@ -3061,6 +3101,38 @@ $("bulkparse").onclick = () => {
   };
 };
 
+/* ---------- キャラ詳細：全画面の組み立て（PC＝図鑑の見開き、スマホ＝タブ） ---------- */
+const FULL_NARROW = matchMedia("(max-width: 700px)");
+let sheetTab = "ov";
+function layoutFull(s, c){
+  const b = s.querySelector(".sheet-b"), h = s.querySelector(".sheet-h"), nav = h.querySelector(".sh-nav"), top = h.querySelector(".sh-top");
+  const els = [...b.children], pick = sel => els.find(e => e.matches(sel)) || null, all = sel => els.filter(e => e.matches(sel));
+  const mk = (cls, list) => { const d = document.createElement("div"); d.className = cls; for (const e of list) if (e) d.appendChild(e); return d; };
+  const tools = pick(".sh-tools"); if (tools) nav.prepend(tools);
+  const stat = pick(".statlist"), crop = pick("#cropper"), art = pick("#artbox"), prof = pick(".prof"), fn = pick(".fn"), wiki = pick(".wiki"), note = pick(".note-sec"), ed = pick("#edform") || pick("p.note.ro");
+  const skills = all(".sk, .abl, .eq, .nodet");
+  b.innerHTML = "";
+  if (!FULL_NARROW.matches){
+    s.dataset.lay = "book";
+    const kpi = document.createElement("div"); kpi.className = "sh-kpi";
+    kpi.innerHTML = STATS.map(([k, l]) => { const m = mOf(c, k); return `<div><span class="k">${l}<span class="g ${m.grade}">${m.grade}</span></span><b>${esc(c[k])}</b><small>${m.rank}位・${(m.pct * 100).toFixed(1)}%</small></div>`; }).join("");
+    const hero = mk("sh-hero", [mk("sh-hart", [art, crop]), mk("sh-hinfo", [top, kpi])]); hero.dataset.at = ATTRS.includes(c.a) ? c.a : "";
+    b.append(hero, mk("sh-book", [mk("sh-page", [fn, prof, note]), mk("sh-page", [...skills, wiki])]));
+    if (ed) b.appendChild(ed);
+    return;
+  }
+  s.dataset.lay = "tabs";
+  const tabs = [["ov", "概要", [stat, crop, art, prof, wiki]], ["sk", "スキル・アビリティ", skills], ["fl", "花のこと", [fn]], ["me", "育成メモ", [note, ed]]].filter(([, , l]) => l.some(Boolean));
+  if (!tabs.some(([id]) => id === sheetTab)) sheetTab = "ov";
+  const bar = document.createElement("div"); bar.className = "sh-tabbar"; bar.setAttribute("role", "tablist");
+  bar.innerHTML = tabs.map(([id, l]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === sheetTab}">${l}</button>`).join("");
+  h.appendChild(bar);
+  for (const [id, , l] of tabs){ const p = mk("sh-tab", l); p.dataset.tab = id; p.setAttribute("role", "tabpanel"); p.hidden = id !== sheetTab; b.appendChild(p); }
+  bar.onclick = e => { const t = e.target.closest("[data-tab]"); if (!t) return; sheetTab = t.dataset.tab;
+    bar.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    b.querySelectorAll(".sh-tab").forEach(p => p.hidden = p.dataset.tab !== sheetTab); b.scrollTop = 0; };
+}
+FULL_NARROW.addEventListener?.("change", () => { if (openNo !== null && DETAIL === "full") openSheet(openNo); });
 /* ---------- detail sheet ---------- */
 let openNo = null;
 function openSheet(n){
@@ -3069,7 +3141,7 @@ function openSheet(n){
   const s = $("sheet");
   s.dataset.at = ATTRS.includes(c.a) ? c.a : "";
   s.innerHTML = `
-    <div class="sheet-h"><button class="ghost sh-back" type="button" id="sh-back" title="戻る（Esc）">← 戻る</button><div class="sh-top">
+    <div class="sheet-h"><button class="ghost sh-back" type="button" id="sh-back" title="戻る（Esc）" aria-label="戻る">←<span class="bk-t"> 戻る</span></button><div class="sh-top">
       <div class="icbtns">${iconHTML(c,"lg")}${assets && canWrite ? `<button class="linkbtn" id="ic-set" type="button">${c.ic?"変更":"アイコン設定"}</button>${c.ic?`<button class="linkbtn del" id="ic-del" type="button">削除</button>`:""}` : ""}</div>
       <div style="min-width:0"><h2 id="sh-name">${esc(c.nm)}</h2>
       <div class="meta"><span class="num">No.${esc(c.n)}</span><span class="attr ${esc(c.a)}">${esc(c.a)}</span><span>${esc(c.k)}</span><span>${esc(c.r)}</span><span>${esc(c.y||"")}年</span>${c.src?`<span class="tag${isLim(c)?" lim":""}">${esc(c.src)}</span>`:""}${cbTag(c)}</div></div></div>
@@ -3083,17 +3155,14 @@ function openSheet(n){
       ${canWrite ? noteHTML(c) : ""}
       ${canWrite ? `<form id="edform" autocomplete="off"><div class="formgrid">${fieldsHTML("ed", c)}</div>
         <div class="actions"><button class="primary" type="submit">変更を保存</button><button class="ghost" type="button" id="ed-team">編成に入れる</button><button class="danger" type="button" id="ed-del">削除</button><span class="err" id="ed-err"></span></div>
-        <div id="ed-confirm"></div></form>` : `<p class="note">閲覧のみです。</p>`}
+        <div id="ed-confirm"></div></form>` : `<p class="note ro">閲覧のみです。</p>`}
     </div>`;
-  s.hidden = false; $("scrim").hidden = false;
+  delete s.dataset.lay;
   if (DETAIL === "full"){
-    const b = s.querySelector(".sheet-b"), L = document.createElement("div"), R = document.createElement("div"), C = document.createElement("div");
-    C.className = "sh-cols"; L.className = "sh-l"; R.className = "sh-r";
-    for (const el of [...b.children]){ if (el.classList.contains("sh-tools")) continue; ((el.matches(".statlist, #cropper, #artbox, .prof")) ? L : R).appendChild(el); }
-    C.append(L, R); b.appendChild(C);
-    const tools = b.querySelector(".sh-tools"); if (tools) s.querySelector(".sh-nav").prepend(tools);
+    layoutFull(s, c);
     if (!sheetHist && !popSkip){ try { history.pushState({gsheet: 1}, ""); sheetHist = true; } catch(e){} }
   }
+  s.hidden = false; $("scrim").hidden = false;
   $("sh-close").onclick = closeSheet; $("sh-back").onclick = closeSheet;
   $("sh-prev").onclick = () => sheetStep(-1); $("sh-next").onclick = () => sheetStep(1);
   const order = sheetOrder(); const at = order.indexOf(n);
@@ -3168,15 +3237,15 @@ function detailHTML(c){
   const prof = [["タイプ",c.tp],["品種",c.sp],["花言葉",det?.fl],["誕生花",bfText(c)],["誕生花の出典",bfSrcText(c)],["入手",c.srcD || c.src]].filter(([,v])=>v);
   let h = prof.length ? `<div class="blk prof"><dl class="kv">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>` : "";
   h += flHTML(c);
-  if (!det) return h + `<p class="note">スキル・アビリティはまだ登録されていません。</p>`;
-  if (det.sk && det.sk.length) h += `<div class="blk"><h3>戦闘スキル</h3>${det.sk.map(s=>`<div class="skill" style="margin-bottom:6px"><span class="rate">${esc(lv5(s.r))}</span>${s.l?`<span class="tag">${esc(s.l)}</span> `:""}<b>${hl(s.n)}</b><div>${hl(s.d)}</div></div>`).join("")}</div>`;
+  if (!det) return h + `<p class="note nodet">スキル・アビリティはまだ登録されていません。</p>`;
+  if (det.sk && det.sk.length) h += `<div class="blk sk"><h3>戦闘スキル</h3>${det.sk.map(s=>`<div class="skill" style="margin-bottom:6px"><span class="rate">${esc(lv5(s.r))}</span>${s.l?`<span class="tag">${esc(s.l)}</span> `:""}<b>${hl(s.n)}</b><div>${hl(s.d)}</div></div>`).join("")}</div>`;
   const st = stagesOf(det);
   if (st.length){
     const [top, ...rest] = st;
-    h += `<div class="blk"><h3>アビリティ（${esc(top[0])}）</h3><ul class="ab">${top[1].map(abLine).join("")}</ul>` +
+    h += `<div class="blk abl"><h3>アビリティ（${esc(top[0])}）</h3><ul class="ab">${top[1].map(abLine).join("")}</ul>` +
       rest.map(([s,l])=>`<details class="st"><summary>${esc(s)}</summary><ul class="ab">${l.map(abLine).join("")}</ul></details>`).join("") + `</div>`;
   }
-  if (det.eq) h += `<div class="blk"><h3>専用装備効果</h3><div style="font-size:13px">${hl(det.eq)}</div></div>`;
+  if (det.eq) h += `<div class="blk eq"><h3>専用装備効果</h3><div style="font-size:13px">${hl(det.eq)}</div></div>`;
   if (det.url) h += `<div class="wiki"><a href="${esc(det.url)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent)">wikiのキャラページを開く</a></div>`;
   return h;
 }
