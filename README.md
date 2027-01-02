@@ -13,6 +13,7 @@
 - `data/details.json` … スキル・アビリティなど（キーはNo.）
 - `data/memories.json` … フラワーメモリー（`id` は所持記録のキーなので、既存の `id` は変えずに新しいものを末尾に追加する）
 - `data/stages.json` … 高難易度ステージ（敵の名前・弱点属性・アビリティ、注意点のタグ。`id` は編成に記録されるので変えない）
+- `bgm/` … 閲覧用のBGM（計算で合成した自作の曲。既存の曲や録音素材は不使用）。切れ目なくループさせるため、前後に0.25秒ずつ重なりを入れてある。オフライン用のキャッシュには、一度流した曲だけが入る
 - `sw.js` / `manifest.webmanifest` / `icons/` … オフライン対応とホーム画面用
 
 ## キャラデータの更新
@@ -25,7 +26,7 @@
 利用者の所持状況・アイコン・自分で編集した値はそのまま残ります（編集した値は、そのキャラについては利用者の値が優先されます）。
 
 ## Windows版
-`desktop/` にElectron用の `main.js` と `package.json` があります。`desktop/web/` にこのリポジトリの `index.html`（Service Worker登録を除いたもの）・`data/`・`icons/` を置いて、`@electron/packager` で `--platform=win32 --arch=x64` を指定してビルドします。
+`desktop/` にElectron用の `main.js` と `package.json` があります。`desktop/web/` にこのリポジトリの `index.html`（Service Worker登録を除いたもの）・`data/`・`icons/`・`bgm/` を置いて、`@electron/packager` で `--platform=win32 --arch=x64` を指定してビルドします。
 
 ### 新しいバージョンのお知らせ
 Windows版は起動時に `desktop/latest.json` の `version` を確認し、自分より新しければ画面上部にお知らせを出します（ダウンロードページは GitHub の Releases に固定。アプリが自分で実行ファイルを入れ替えることはしません）。

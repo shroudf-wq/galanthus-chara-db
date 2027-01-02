@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FdH2aI0IXep9EPmYaDouLB1/50vcazvWUE8jqvrXYPc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nhq9yBdZK4Svy6qJktRKMI27Y9F8DKeuwo1ZQitJBRg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -600,6 +600,26 @@ tr.sel td.name::before,.cards-list li.sel .cl-name::before{content:"✓ ";color:
 :root[data-theme="c"][data-nat] .own.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 :root[data-theme="d"] #home-lim-go,:root[data-theme="d"] .hp-h .ghost{white-space:nowrap;flex:none}
 
+/* BGM */
+nav.tabs button.gsbtn.bgm-on{color:var(--accent);font-weight:700}
+:root[data-theme="a"] nav.tabs button.gsbtn.bgm-on{color:inherit}
+dialog.dlg.bgm{width:min(440px,calc(100% - 20px))}
+.bgm-b{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bgm-it{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;text-align:left;background:none;border:1px solid var(--line-strong);border-radius:var(--r);color:inherit;cursor:pointer}
+.bgm-it:hover{background:var(--sunk)}
+.bgm-it[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.bgm-it svg{flex:none;width:20px;height:20px;fill:currentColor}
+.bgm-it .pa,.bgm-it[aria-pressed="true"] .pl{display:none}
+.bgm-it[aria-pressed="true"] .pa{display:block}
+.bgm-it span{flex:1;min-width:0}
+.bgm-it b{display:block;font-weight:600}
+.bgm-it small{color:var(--muted);font-size:12px}
+.bgm-v{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px}
+.bgm-v input{flex:1;min-width:0;height:44px;accent-color:var(--accent);cursor:pointer}
+.bgm-b .note{margin:0}
+nav.tabs #btn-bgm{white-space:nowrap}
+@media (min-width:721px) and (max-width:1360px){ nav.tabs button.gsbtn kbd{display:none} nav.tabs .themesel select{max-width:136px} }
+
 /* 探す・比べる */
 nav.tabs button.gsbtn{display:inline-flex;align-items:center;gap:6px}
 nav.tabs button.gsbtn kbd{font:11px/1.4 ui-monospace,monospace;border:1px solid var(--line-strong);border-radius:4px;padding:0 4px;color:var(--faint)}
@@ -782,6 +802,7 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
     <button role="tab" id="tab-team" aria-selected="false" data-view="team">編成</button>
     <button role="tab" id="tab-add" aria-selected="false" data-view="add">登録・管理</button>
     <button type="button" class="gsbtn" id="btn-gs" title="キャラ・スキル・アビリティ・メモリーをまとめて探す（/ または Ctrl+K）">探す<kbd>/</kbd></button>
+    <button type="button" class="gsbtn" id="btn-bgm" title="BGMを選ぶ（B キーで再生・停止）">♪ BGM</button>
     <span class="spacer"></span>
         <label class="sel themesel">見た目 <select id="theme-sel" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel themesel">国の色 <select id="nat-sel" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
@@ -1025,7 +1046,8 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
         <p class="note">ホームは常に最初に表示します。画面の色と詰め具合を選べます（この端末に保存）。「端末に合わせる」は、端末がダークモードならダーク、それ以外は図鑑風になります。A は左にメニューを置いて表で探す形、C は藤色で図鑑を眺める形、D は若葉色のカードの形です。「国の色」を選ぶと、どの見た目にもその国のイメージの色が重なります（ダークでは強調色だけ変わります）。</p>
         <div class="trow"><label class="sel">見た目 <select id="theme-sel2" aria-label="見た目"><option value="auto">端末に合わせる</option><option value="zukan">図鑑風</option><option value="dark">ダーク（詰めて表示）</option><option value="a">A 常緑（表で探す）</option><option value="c">C 藤（図鑑で眺める）</option><option value="d">D 若葉（カード）</option></select></label>
         <label class="sel">キャラ詳細 <select id="detail-sel" aria-label="キャラ詳細の出し方"><option value="full">全画面で開く</option><option value="side">横に出す</option></select></label>
-        <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label></div>
+        <label class="sel">国の色 <select id="nat-sel2" aria-label="国の色"><option value="">使わない</option><option value="BH">ブロッサムヒル</option><option value="BV">ベルガモットバレー</option><option value="LW">リリィウッド</option><option value="BO">バナナオーシャン</option><option value="WR">ウィンターローズ</option><option value="LR">ロータスレイク</option><option value="ZA">ザフラ・アルアマル</option></select></label>
+        <button class="ghost" type="button" id="btn-bgm2">BGMを選ぶ</button></div>
       </div>
       <div class="panel" id="backup">
         <h2>バックアップ</h2>
@@ -1085,9 +1107,18 @@ dialog.kh{width:min(560px,calc(100% - 20px))}
     <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>キャラ詳細で前・次のキャラ</td></tr>
     <tr><th><kbd>F</kbd></th><td>キャラ詳細でお気に入りの切り替え</td></tr>
     <tr><th><kbd>C</kbd></th><td>キャラ詳細で「比べる」に入れる・外す</td></tr>
+    <tr><th><kbd>B</kbd></th><td>BGMの再生・停止（最後に選んだ曲）</td></tr>
     <tr><th><kbd>Esc</kbd></th><td>開いている画面を閉じる</td></tr>
     <tr><th><kbd>?</kbd></th><td>このショートカット一覧を開く</td></tr>
   </tbody></table>
+</dialog>
+<dialog class="dlg bgm" id="bgm" aria-labelledby="bgm-h">
+  <div class="dlg-h"><h2 id="bgm-h">BGM</h2><button class="x" type="button" id="bgm-x" aria-label="閉じる">×</button></div>
+  <div class="bgm-b">
+    <div id="bgm-list" style="display:contents"></div>
+    <label class="bgm-v" for="bgm-vol">音量<input type="range" id="bgm-vol" min="0" max="100" value="50"></label>
+    <p class="note">選んだ曲を繰り返し流します。もう一度押すと止まります。アプリを開いたときは、いつも止まった状態です。</p>
+  </div>
 </dialog>
 <dialog class="dlg cmp" id="cmp" aria-labelledby="cmp-h">
   <div class="dlg-h"><h2 id="cmp-h">キャラを比べる</h2><label class="chk"><input type="checkbox" id="cmp-diff"> 違いだけ表示</label><button class="ghost sm" type="button" id="cmp-clr">空にする</button><button class="x" type="button" id="cmp-x" aria-label="閉じる">×</button></div>
@@ -3703,6 +3734,7 @@ document.addEventListener("keydown", e => {
   }
   if (openNo === null && /^[1-6]$/.test(e.key)){ e.preventDefault(); setView(["home","list","stats","mem","team","add"][Number(e.key) - 1]); return; }
   if (e.key === "?"){ e.preventDefault(); openHelp(); return; }
+  if (e.key === "b" && !e.repeat){ e.preventDefault(); if (bgmCur || bgmWait) bgmStop(); else bgmPlay(bgmLast); return; }
   if (e.key === "/" && openNo === null){
     const id = view === "team" ? "ts-q" : view === "mem" ? "mq" : null;
     e.preventDefault();
@@ -4334,6 +4366,62 @@ function openHelp(){ const d = $("kh"); if (!d.open){ if (typeof d.showModal ===
 $("kh-x").onclick = () => { const d = $("kh"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); };
 $("kh").addEventListener("click", e => { if (e.target === $("kh")) $("kh-x").click(); });
 $("btn-kh").onclick = openHelp;
+
+/* --- BGM：自作のアンビエント曲（bgm/*.mp3）。初めて流すときに1曲ずつ読み込む --- */
+const BGM = [
+  {id:"night", nm:"月夜の庭", d:"鐘のような音。少し切ない", f:"bgm/night.mp3", len:96},
+  {id:"morning", nm:"朝の温室", d:"ピアノ風の分散和音。明るい", f:"bgm/morning.mp3", len:90},
+  {id:"snow", nm:"雪の下の春", d:"旋律はほとんどなし。一番控えめ", f:"bgm/snow.mp3", len:108},
+  {id:"library", nm:"午後の図書室", d:"静かなピアノ風。時計とページの音", f:"bgm/library.mp3", len:96},
+];
+const BGM_PRE = .25;   // 音声の前後に、つなぎ目用の重なりが0.25秒ずつ入っている
+let bgmCtx = null, bgmMaster = null, bgmCur = null, bgmWait = null, bgmSeq = 0, bgmLast = "night", bgmVol = 50;
+try { const p = JSON.parse(localStorage.getItem("galanthus-bgm") || "{}"); if (BGM.some(b => b.id === p.t)) bgmLast = p.t; if (Number.isFinite(p.v)) bgmVol = Math.min(100, Math.max(0, p.v)); } catch(e){}
+const bgmSave = () => { try { localStorage.setItem("galanthus-bgm", JSON.stringify({t: bgmLast, v: bgmVol})); } catch(e){} };
+const bgmGain = () => Math.pow(bgmVol / 100, 2) * 1.6;
+function bgmShow(){
+  const on = bgmWait || (bgmCur && bgmCur.id), b = BGM.find(x => x.id === on);
+  for (const el of $("bgm-list").children){ el.setAttribute("aria-pressed", String(el.dataset.id === on)); el.querySelector("small").textContent = el.dataset.id === bgmWait ? "読み込み中…" : BGM.find(x => x.id === el.dataset.id).d; }
+  $("btn-bgm").classList.toggle("bgm-on", !!b);
+  $("btn-bgm").title = (b ? `再生中：${b.nm}` : "BGMを選ぶ") + "（B キーで再生・停止）";
+  $("btn-bgm").setAttribute("aria-label", b ? `BGM（再生中：${b.nm}）` : "BGM");
+}
+function bgmHalt(fade){
+  if (!bgmCur) return;
+  const {src, g} = bgmCur, t = bgmCtx.currentTime; bgmCur = null;
+  if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(t); else g.gain.cancelScheduledValues(t);
+  g.gain.setTargetAtTime(0, t, fade / 4); src.stop(t + fade * 1.5);
+  src.onended = () => g.disconnect();
+}
+function bgmStop(){ bgmSeq++; bgmWait = null; bgmHalt(.8); bgmShow(); }
+async function bgmPlay(id){
+  const b = BGM.find(x => x.id === id), me = ++bgmSeq;
+  try {
+    if (!bgmCtx){ bgmCtx = new (window.AudioContext || window.webkitAudioContext)(); bgmMaster = bgmCtx.createGain(); bgmMaster.gain.value = bgmGain(); bgmMaster.connect(bgmCtx.destination); }
+    bgmCtx.resume();
+    bgmWait = id; bgmShow();
+    const r = await fetch(b.f); if (!r.ok) throw new Error("http " + r.status);
+    const buf = await bgmCtx.decodeAudioData(await r.arrayBuffer());
+    if (me !== bgmSeq) return;
+    bgmHalt(1.5);
+    const src = bgmCtx.createBufferSource(), g = bgmCtx.createGain(), t = bgmCtx.currentTime;
+    src.buffer = buf; src.loop = true; src.loopStart = BGM_PRE; src.loopEnd = BGM_PRE + b.len;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 2);
+    src.connect(g).connect(bgmMaster); src.start(t, BGM_PRE);
+    bgmCur = {id, src, g}; bgmWait = null; bgmLast = id; bgmSave(); bgmShow();
+  } catch(e){ if (me !== bgmSeq) return; bgmWait = null; bgmShow(); toast("BGMを読み込めませんでした。通信できるところでもう一度試してください"); }
+}
+function bgmToggle(id){ if ((bgmWait || (bgmCur && bgmCur.id)) === id) bgmStop(); else bgmPlay(id); }
+$("bgm-list").innerHTML = BGM.map(b => `<button type="button" class="bgm-it" data-id="${b.id}" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pl" d="M5 3l12 7-12 7z"/><path class="pa" d="M4 4h12v12H4z"/></svg><span><b>${b.nm}</b><small>${b.d}</small></span></button>`).join("");
+$("bgm-list").onclick = e => { const el = e.target.closest("button[data-id]"); if (el) bgmToggle(el.dataset.id); };
+$("bgm-vol").value = bgmVol;
+$("bgm-vol").oninput = e => { bgmVol = Number(e.target.value); if (bgmMaster) bgmMaster.gain.setTargetAtTime(bgmGain(), bgmCtx.currentTime, .05); bgmSave(); };
+$("btn-bgm").onclick = $("btn-bgm2").onclick = () => { const d = $("bgm"); if (!d.open){ if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); } };
+$("bgm-x").onclick = () => { const d = $("bgm"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); };
+$("bgm").addEventListener("click", e => { if (e.target === $("bgm")) $("bgm-x").click(); });
+// スマホ・タブレットでは、ほかのアプリに移ったら止め、戻ったら続きから流す
+if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.addEventListener("visibilitychange", () => { if (bgmCtx){ if (document.hidden) bgmCtx.suspend(); else bgmCtx.resume(); } });
+bgmShow();
 
 /* ---------- CSV ---------- */
 function downloadBlob(filename, blob){

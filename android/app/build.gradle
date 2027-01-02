@@ -55,6 +55,7 @@ def copyWeb = tasks.register('copyWeb', Copy) {
     from('../web') { include 'index.html' }
     from('../../data') { into 'data'; include '*.json' }
     from('../../icons') { into 'icons'; include '*.png' }
+    from('../../bgm') { into 'bgm'; include '*.mp3' }
 }
 preBuild.dependsOn copyWeb
 

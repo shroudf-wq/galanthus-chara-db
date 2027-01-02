@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'data/**', 'icons/**', 'desktop/package.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'data/**', 'icons/**', 'bgm/**', 'desktop/package.json', '.github/workflows/android.yml']
   release:
     types: [published]
   workflow_dispatch:
