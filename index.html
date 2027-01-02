@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nhq9yBdZK4Svy6qJktRKMI27Y9F8DKeuwo1ZQitJBRg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GB2tQ3uttIdX+vnPKYvqE8QzxZnetBwwg/ve2DCKb2w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galanthus キャラDB</title>
 <meta name="description" content="キャラのステータス・評価・スキル・アビリティと自分の所持状況を管理するデータベース">
@@ -244,6 +244,9 @@ textarea#bulk{width:100%;min-height:140px;padding:8px;border:1px solid var(--lin
 .fn-more{font-size:12px;padding:2px 10px}
 .fn-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
 .fn-st{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.fn-core{margin-top:10px;padding-left:12px;border-left:3px solid var(--accent)}
+.fn-core b{display:block;font-size:12px;color:var(--accent)}
+.fn-lock,.fn-ev{margin-top:6px;font-size:12px;color:var(--muted)}
 .fn-src{margin-top:6px;font-size:11px;color:var(--faint);overflow-wrap:anywhere}
 .fn-src a{color:var(--faint)}
 .skill{background:var(--sunk);border-radius:6px;padding:8px 10px;font-size:13px}
@@ -1167,11 +1170,15 @@ function srcLabel(u){
     if (w) return `Wikipedia${w[1] === "en" ? "（英語版）" : ""}「${decodeURIComponent(x.pathname.replace(/^\/wiki\//, "")).replace(/_/g, " ")}」`;
     return x.hostname.replace(/^www\./, ""); } catch(e){ return u; }
 }
+// 衣装違いも含めて、同じキャラを1体でも所持しているか
+function ownsBase(c){ const b = BASE(c.nm); return !!c.own || [...MASTER.values()].some(x => U.own[x.n] && BASE(x.nm) === b); }
 function flHTML(c){
   const x = flNote(c); if (!x) return "";
-  const head = x.k === "コラボ紹介" ? "コラボ元のこと" : "花のこと";
-  const sub = x.key && x.key !== BASE(c.nm) ? `${x.key}・${x.k || ""}` : (x.k || "");
-  return `<div class="blk fn"><h3>${head}${sub ? `<small>${esc(sub)}</small>` : ""}</h3><div class="fn-t clamp">${esc(x.t)}</div><div class="fn-act"><button class="ghost fn-more" type="button" aria-expanded="false">続きを読む</button>${x.rv ? `<span class="fn-st" title="${esc(x.rv)}に、書いたものとは別のエージェントが出典と照らして確かめ、直しました">査読済み</span>` : ""}</div>` +
+  const head = x.k === "コラボ紹介" ? "コラボ元のこと" : x.k === "花騎士の紹介" ? "この花騎士のこと" : "花のこと";
+  const core = x.x ? (ownsBase(c) ? `<div class="fn-core"><b>核心</b>${esc(x.x)}</div>` : "") : "", lock = x.x && !core;
+  const sub = x.key && x.key !== BASE(c.nm) ? `${x.key}・${x.k || ""}` : x.k === "花騎士の紹介" ? "" : (x.k || "");
+  return `<div class="blk fn"><h3>${head}${sub ? `<small>${esc(sub)}</small>` : ""}</h3><div class="fn-t clamp">${esc(x.t)}${core}</div><div class="fn-act"><button class="ghost fn-more" type="button" aria-expanded="false">続きを読む</button>${x.rv ? `<span class="fn-st" title="${esc(x.rv)}に、書いたものとは別のエージェントが出典と照らして確かめ、直しました">査読済み</span>` : ""}</div>` +
+    (lock ? `<div class="fn-lock">続きは所持すると読めます</div>` : "") + (x.ev ? `<div class="fn-ev">初登場：${esc(x.ev)}</div>` : "") +
     (x.s.length ? `<div class="fn-src">出典：${x.s.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(srcLabel(u))}</a>`).join("、")}</div>` : "") + `</div>`;
 }
 document.addEventListener("click", e => {
@@ -1315,12 +1322,12 @@ function sanitizeStages(list){
   }
   return out;
 }
-/* 花のこと：{f:{花の名前:[{k:切り口,t:本文,s:[出典URL]}]}, c:{キャラ番号:"花の名前" または {k,t,s}}} */
+/* 花のこと：{f:{花の名前:[{k:切り口,t:本文,s:[出典URL]}]}, c:{キャラ番号:"花の名前" または {k,t,s,x:核心（所持時だけ表示）,ev:初登場}}} */
 function sanitizeFlNote(x){
   if (!x || typeof x !== "object") return null;
   const t = vStr(x.t, 4000).trim(); if (!t) return null;
   const s = Array.isArray(x.s) ? x.s.slice(0, 8).map(u => vStr(u, 500)).filter(u => /^https:\/\/[^\s"'<>]+$/.test(u)) : [];
-  return {k: vStr(x.k, 40), t, s, rv: vStr(x.rv, 20)};
+  return {k: vStr(x.k, 40), t, s, rv: vStr(x.rv, 20), x: vStr(x.x, 4000).trim(), ev: vStr(x.ev, 120)};
 }
 function sanitizeFlowers(fj){
   const out = {f: Object.create(null), c: Object.create(null)};
@@ -3153,7 +3160,7 @@ function layoutFull(s, c){
     return;
   }
   s.dataset.lay = "tabs";
-  const tabs = [["ov", "概要", [stat, crop, art, prof, wiki]], ["sk", "スキル・アビリティ", skills], ["fl", "花のこと", [fn]], ["me", "育成メモ", [note, ed]]].filter(([, , l]) => l.some(Boolean));
+  const tabs = [["ov", "概要", [stat, crop, art, prof, wiki]], ["sk", "スキル・アビリティ", skills], ["fl", fn && !/^花のこと/.test(fn.querySelector("h3").textContent) ? "紹介" : "花のこと", [fn]], ["me", "育成メモ", [note, ed]]].filter(([, , l]) => l.some(Boolean));
   if (!tabs.some(([id]) => id === sheetTab)) sheetTab = "ov";
   const bar = document.createElement("div"); bar.className = "sh-tabbar"; bar.setAttribute("role", "tablist");
   bar.innerHTML = tabs.map(([id, l]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === sheetTab}">${l}</button>`).join("");
